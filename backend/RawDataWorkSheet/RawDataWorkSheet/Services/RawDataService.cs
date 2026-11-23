@@ -22,7 +22,25 @@ namespace RawDataWorkSheet.Services
             if (string.IsNullOrWhiteSpace(request.Lab))
                 throw new ArgumentNullException(nameof(request.Lab));
 
+            request.Lab = MapLabToErpName(request.Lab);
+
             return await _rawDataRepository.GetSampleDetailsByIdAsync(request);
+        }
+
+        /// <summary>
+        /// The search matches the lab name against the ERP department name (OCODEMST, CODETYPE 'DM').
+        /// Some app lab names do not appear inside the ERP name, so they are translated here.
+        /// RA lab = "Residue Lab" in the ERP.
+        /// </summary>
+        private static string MapLabToErpName(string lab)
+        {
+            var normalized = lab.Trim().ToLowerInvariant().Replace(" ", "").Replace("_", "").Replace("-", "");
+
+            return normalized switch
+            {
+                "ra" or "ralab" => "Residue",
+                _ => lab,
+            };
         }
 
         //public async Task<IEnumerable<Instruments>> GetInstrumentsAsync()
