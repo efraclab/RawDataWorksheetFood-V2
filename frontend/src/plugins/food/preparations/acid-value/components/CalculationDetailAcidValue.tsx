@@ -24,10 +24,6 @@ import type {
     SamplePreparationAcidValue
 } from "../models/SamplePreparationAcidValue";
 
-import CustomDropdown
-    from "../../../../../shared/CustomDropdown";
-
-
 // ============================================================
 // PROPS
 // ============================================================
@@ -116,24 +112,26 @@ const CalculationDetailAcidValue:
         // SELECTED SAMPLE PREPARATION
         // ========================================================
 
+        // The Sample Preparation dropdown was removed. A saved calculation
+        // keeps the preparation it was saved with; otherwise the first
+        // sample preparation is used automatically.
         const selectedPreparation =
             useMemo(() => {
 
-                if (
-                    !calculation
-                        .selectedSamplePreparationLabel
-                ) {
+                const savedLabel =
+                    calculation
+                        .selectedSamplePreparationLabel;
 
-                    return undefined;
+                const saved =
+                    savedLabel
+                        ? samplePreparations.find(
+                            preparation =>
+                                preparation.label ===
+                                savedLabel
+                        )
+                        : undefined;
 
-                }
-
-                return samplePreparations.find(
-                    preparation =>
-                        preparation.label ===
-                        calculation
-                            .selectedSamplePreparationLabel
-                );
+                return saved ?? samplePreparations[0];
 
             }, [
 
@@ -309,7 +307,7 @@ const CalculationDetailAcidValue:
                 ) {
 
                     errors.push(
-                        "Please select a Sample Preparation"
+                        "Add a Sample Preparation first"
                     );
 
                     return errors;
@@ -510,39 +508,6 @@ const CalculationDetailAcidValue:
 
 
         // ========================================================
-        // SAMPLE PREPARATION CHANGE
-        // ========================================================
-
-        const handleSamplePreparationChange =
-            (
-                value: string
-            ) => {
-
-                // -----------------------------------------------
-                // SAVE SELECTED PREPARATION
-                // -----------------------------------------------
-
-                onFieldChange(
-                    calculation.id,
-                    "selectedSamplePreparationLabel",
-                    value
-                );
-
-
-                // -----------------------------------------------
-                // CLEAR PREVIOUS RESULT
-                // -----------------------------------------------
-
-                onFieldChange(
-                    calculation.id,
-                    "calculationResult",
-                    null
-                );
-
-            };
-
-
-        // ========================================================
         // CALCULATE RESULT
         // ========================================================
 
@@ -568,6 +533,13 @@ const CalculationDetailAcidValue:
                     Number(
                         calculatedAcidValue.toFixed(2)
                     );
+
+
+                onFieldChange(
+                    calculation.id,
+                    "selectedSamplePreparationLabel",
+                    selectedPreparation?.label ?? null
+                );
 
 
                 onFieldChange(
@@ -857,74 +829,6 @@ const CalculationDetailAcidValue:
                                 space-y-6
                             "
                             >
-
-                                {/* =================================================
-                                SAMPLE PREPARATION DROPDOWN
-                            ================================================= */}
-
-                                <div
-                                    className="
-                                    bg-gradient-to-r
-                                    from-emerald-50
-                                    to-slate-50
-                                    rounded-lg
-                                    p-4
-                                    border-2
-                                    border-emerald-200
-                                "
-                                >
-
-                                    <label
-                                        className="
-                                        block
-                                        text-sm
-                                        font-bold
-                                        text-gray-700
-                                        mb-2
-                                    "
-                                    >
-
-                                        Select Sample Preparation
-
-                                    </label>
-
-
-                                    <CustomDropdown
-
-                                        options={
-                                            samplePreparations.map(
-                                                preparation => ({
-
-                                                    value:
-                                                        preparation.label,
-
-                                                    label:
-                                                        preparation.label
-
-                                                })
-                                            )
-                                        }
-
-                                        value={
-                                            calculation
-                                                .selectedSamplePreparationLabel
-                                            || ""
-                                        }
-
-                                        onChange={
-                                            handleSamplePreparationChange
-                                        }
-
-                                        placeholder="
-                                        Select sample preparation
-                                    "
-
-                                        colorScheme="emerald"
-
-                                    />
-
-                                </div>
-
 
                                 {/* =================================================
                                 VALIDATION
@@ -1430,9 +1334,8 @@ const CalculationDetailAcidValue:
                                             "
                                             >
 
-                                                Please select a sample
-                                                preparation to enable
-                                                calculation.
+                                                Add a sample preparation
+                                                to enable calculation.
 
                                             </p>
 
@@ -1706,9 +1609,8 @@ const CalculationDetailAcidValue:
                                                 >
 
                                                     {
-                                                        calculation
-                                                            .selectedSamplePreparationLabel
-                                                        ||
+                                                        selectedPreparation?.label
+                                                        ??
                                                         "N/A"
                                                     }
 
@@ -1737,3 +1639,5 @@ const CalculationDetailAcidValue:
 
 
 export default CalculationDetailAcidValue;
+
+

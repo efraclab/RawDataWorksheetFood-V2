@@ -841,7 +841,7 @@ const PlateCountPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <PlateCountCalculationSection
               config={config}
               calculations={calculations}

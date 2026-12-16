@@ -269,7 +269,7 @@ const PMStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData, 
               />
             </div>
 
-            {completed && (
+            {(
               <PMStackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

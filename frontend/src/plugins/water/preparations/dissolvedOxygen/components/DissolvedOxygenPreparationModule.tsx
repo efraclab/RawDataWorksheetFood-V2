@@ -244,7 +244,7 @@ const DissolvedOxygenPreparationModule = forwardRef<PreparationModuleHandle<Modu
           <div className="mx-6">
             <PreparationCompleteSection preparationName="Dissolved Oxygen (as O2)" isCompleted={completed} isLocked={locked} completedAt={completedAt} canUnlockPreparation={canUnlockPreparation} onComplete={() => setShowComplete(true)} onUnlock={() => setShowUnlock(true)} />
           </div>
-          {completed && <DissolvedOxygenCalculationSection calculations={calculations} samplePreparations={samplePreparations} canEditCalculations={canEditCalculations} onAdd={() => {
+          {<DissolvedOxygenCalculationSection calculations={calculations} samplePreparations={samplePreparations} canEditCalculations={canEditCalculations} onAdd={() => {
                         setCalculations((items) => [...items, { ...createCalculationDissolvedOxygen(items.length), selectedSamplePreparationLabel: samplePreparations[0]?.label ?? null }]);
           }} onRemove={(id) => setCalculations((items) => items.filter((item) => item.id !== id))} onUpdate={(value) => setCalculations((items) => items.map((item) => item.id === value.id ? value : item))} />}
         </>}

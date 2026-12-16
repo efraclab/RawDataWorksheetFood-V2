@@ -10,7 +10,6 @@ import {
 import type { CalculationLod } from "../models/CalculationLod";
 import type { SamplePreparationLod } from "../models/SamplePreparationLod";
 import { calculateLod } from "../calculation";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 
 interface Props {
   calculations: CalculationLod[];
@@ -45,7 +44,7 @@ const massToG = (value: string, unit: string): number => {
 };
 
 const validate = (prep?: SamplePreparationLod): string[] => {
-  if (!prep) return ["Please select a Sample Preparation"];
+  if (!prep) return ["Add a Sample Preparation first"];
 
   const errors: string[] = [];
   const required = [
@@ -174,7 +173,7 @@ const LodCalculationCard: React.FC<CardProps> = ({
   const selected = samplePreparations.find(
     (preparation) =>
       preparation.label === calculation.selectedSamplePreparationLabel
-  );
+  ) ?? samplePreparations[0];
 
   const errors = useMemo(() => validate(selected), [selected]);
 
@@ -196,13 +195,6 @@ const LodCalculationCard: React.FC<CardProps> = ({
     };
   }, [selected]);
 
-  const handlePreparationChange = (value: string) => {
-    onChange("selectedSamplePreparationLabel", value || null);
-    // A preparation change invalidates the previous result.
-    onChange("calculationResult", null);
-    onChange("calculationResultUnit", null);
-  };
-
   const performCalculation = () => {
     if (disabled) return;
 
@@ -211,6 +203,9 @@ const LodCalculationCard: React.FC<CardProps> = ({
       onChange("calculationResultUnit", null);
       return;
     }
+
+    // Save which preparation was used (shown in the result and the report).
+    if (selected) onChange("selectedSamplePreparationLabel", selected.label);
 
     const result = calculateLod({
       w1: weights.w1,
@@ -329,23 +324,6 @@ const LodCalculationCard: React.FC<CardProps> = ({
           ) : null}
 
           <div className="space-y-6 p-6">
-            {/* Select Sample Preparation */}
-            <div className="rounded-lg border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 to-slate-50 p-4">
-              <label className="mb-2 block text-sm font-bold text-slate-700">
-                Select Sample Preparation
-              </label>
-              <CustomDropdown
-                options={samplePreparations.map((preparation) => ({
-                  value: preparation.label,
-                  label: preparation.label,
-                }))}
-                value={calculation.selectedSamplePreparationLabel ?? ""}
-                onChange={handlePreparationChange}
-                placeholder="Select sample preparation..."
-                colorScheme="emerald"
-                disabled={disabled}
-              />
-            </div>
 
             {/* V1 formula layout */}
             {selected && (
@@ -449,7 +427,7 @@ const LodCalculationCard: React.FC<CardProps> = ({
             {!selected && (
               <div className="rounded-lg border-2 border-emerald-300 bg-emerald-50 p-3 text-center">
                 <p className="text-xs font-medium text-emerald-800">
-                  Please select a sample preparation to enable calculation
+                  Add a Sample Preparation first to enable calculation
                 </p>
               </div>
             )}

@@ -295,7 +295,7 @@ const HFStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData, 
               />
             </div>
 
-            {completed && (
+            {(
               <HFStackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

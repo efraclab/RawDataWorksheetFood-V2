@@ -695,7 +695,7 @@ const SodiumLactatePreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <SodiumLactateCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

@@ -244,7 +244,7 @@ const PhenolPreparationModule = forwardRef<PreparationModuleHandle<ModuleData, u
           <div className="mx-6">
             <PreparationCompleteSection preparationName="Phenolic Compounds (as C6H5OH)" isCompleted={completed} isLocked={locked} completedAt={completedAt} canUnlockPreparation={canUnlockPreparation} onComplete={() => setShowComplete(true)} onUnlock={() => setShowUnlock(true)} />
           </div>
-          {completed && <PhenolCalculationSection calculations={calculations} samplePreparations={samplePreparations} canEditCalculations={canEditCalculations} onAdd={() => {
+          {<PhenolCalculationSection calculations={calculations} samplePreparations={samplePreparations} canEditCalculations={canEditCalculations} onAdd={() => {
                         setCalculations((items) => [...items, { ...createCalculationPhenol(items.length), selectedSamplePreparationLabel: samplePreparations[0]?.label ?? null }]);
           }} onRemove={(id) => setCalculations((items) => items.filter((item) => item.id !== id))} onUpdate={(value) => setCalculations((items) => items.map((item) => item.id === value.id ? value : item))} />}
         </>}

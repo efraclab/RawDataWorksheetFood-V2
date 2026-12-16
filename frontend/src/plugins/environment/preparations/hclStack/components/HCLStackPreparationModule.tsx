@@ -280,7 +280,7 @@ const HCLStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData,
               />
             </div>
 
-            {completed && (
+            {(
               <HCLStackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

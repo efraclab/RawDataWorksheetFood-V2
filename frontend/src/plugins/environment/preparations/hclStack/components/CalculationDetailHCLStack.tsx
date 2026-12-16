@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationHCLStack, HCLStackSectionCalculation } from "../models/CalculationHCLStack";
 import type { HCLStackSection, SamplePreparationHCLStack } from "../models/SamplePreparationHCLStack";
 import { calculateHCLStack } from "../calculation";
@@ -104,16 +103,6 @@ export default function CalculationDetailHCLStack({ calculation, samplePreparati
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold text-emerald-900">Select Sample Preparation</label>
-            <CustomDropdown
-              options={samplePreparations.map((item) => ({ value: item.label, label: item.label }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(value) => onUpdate({ ...calculation, selectedSamplePreparationLabel: value || null })}
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
 
           {selected && sectionConfig.map((section) => {
             const errors = sectionErrors(section.key);

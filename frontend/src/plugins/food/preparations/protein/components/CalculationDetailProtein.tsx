@@ -13,7 +13,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { CalculationProtein } from "../models/CalculationProtein";
 import type { SamplePreparationProtein } from "../models/SamplePreparationProtein";
 
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 
 
 // ============================================================
@@ -109,93 +108,23 @@ const CalculationDetailProtein: React.FC<
                 prep =>
                     prep.label ===
                     calculation.selectedSamplePreparationLabel
-            );
+            ) ?? samplePreparations[0];
 
-        const handleSamplePreparationChange = (value: string) => {
-
-            // --------------------------------------------
-            // Set selected preparation
-            // --------------------------------------------
-
-            onFieldChange(
-                calculation.id,
-                "selectedSamplePreparationLabel",
-                value
-            );
-
-            // --------------------------------------------
-            // Find selected preparation
-            // --------------------------------------------
-
-            const preparation = samplePreparations.find(
-                prep => prep.label === value
-            );
-
-            if (!preparation) {
-                return;
-            }
-
-            // --------------------------------------------
-            // Get Protein values
-            // --------------------------------------------
-
-            const steps = Array.isArray(preparation.steps)
-                ? preparation.steps
+        // Values typed in the selected sample preparation (first one is used automatically).
+        const prepSteps =
+            selectedSamplePrep && Array.isArray(selectedSamplePrep.steps)
+                ? selectedSamplePrep.steps
                 : [];
 
-            const sampleWeight = steps.find(
-                step => step.name === "Sample Weight"
-            );
+        const prepValue = (name: string) =>
+            prepSteps.find(step => step.name === name)?.value1 ?? "";
 
-            const sampleTitreValue = steps.find(
-                step => step.name === "Sample Titre Value"
-            );
-
-            const blankTitreValue = steps.find(
-                step => step.name === "Blank Titre Value"
-            );
-
-            const normality = steps.find(
-                step => step.name === "Normality"
-            );
-
-            const proteinFactor = steps.find(
-                step => step.name === "Protein Factor"
-            );
-
-            // --------------------------------------------
-            // Copy values into calculation
-            // --------------------------------------------
-
-            onFieldChange(
-                calculation.id,
-                "sampleWeight",
-                sampleWeight?.value1 ?? ""
-            );
-
-            onFieldChange(
-                calculation.id,
-                "sampleTitreValue",
-                sampleTitreValue?.value1 ?? ""
-            );
-
-            onFieldChange(
-                calculation.id,
-                "blankTitreValue",
-                blankTitreValue?.value1 ?? ""
-            );
-
-            onFieldChange(
-                calculation.id,
-                "normality",
-                normality?.value1 ?? ""
-            );
-
-            onFieldChange(
-                calculation.id,
-                "proteinFactor",
-                proteinFactor?.value1 ?? ""
-            );
+        const prepValues = {
+            sampleWeight: prepValue("Sample Weight"),
+            sampleTitreValue: prepValue("Sample Titre Value"),
+            blankTitreValue: prepValue("Blank Titre Value"),
+            normality: prepValue("Normality"),
+            proteinFactor: prepValue("Protein Factor"),
         };
 
         // console.log("🥛 PROTEIN PREPARATION VALUES", {
@@ -239,7 +168,7 @@ const CalculationDetailProtein: React.FC<
                 if (!selectedSamplePrep) {
 
                     errors.push(
-                        "Please select a Sample Preparation"
+                        "Add a Sample Preparation first"
                     );
 
                 }
@@ -284,7 +213,7 @@ const CalculationDetailProtein: React.FC<
 
                 if (
                     !isValidNumber(
-                        calculation.sampleWeight
+                        prepValues.sampleWeight
                     )
                 ) {
 
@@ -301,7 +230,7 @@ const CalculationDetailProtein: React.FC<
 
                 if (
                     !isValidNumber(
-                        calculation.sampleTitreValue
+                        prepValues.sampleTitreValue
                     )
                 ) {
 
@@ -318,7 +247,7 @@ const CalculationDetailProtein: React.FC<
 
                 if (
                     !isValidNumber(
-                        calculation.blankTitreValue
+                        prepValues.blankTitreValue
                     )
                 ) {
 
@@ -335,7 +264,7 @@ const CalculationDetailProtein: React.FC<
 
                 if (
                     !isValidNumber(
-                        calculation.normality
+                        prepValues.normality
                     )
                 ) {
 
@@ -352,7 +281,7 @@ const CalculationDetailProtein: React.FC<
 
                 if (
                     !isValidNumber(
-                        calculation.proteinFactor
+                        prepValues.proteinFactor
                     )
                 ) {
 
@@ -389,15 +318,15 @@ const CalculationDetailProtein: React.FC<
         }, [
             selectedSamplePrep,
 
-            calculation.sampleWeight,
+            prepValues.sampleWeight,
 
-            calculation.sampleTitreValue,
+            prepValues.sampleTitreValue,
 
-            calculation.blankTitreValue,
+            prepValues.blankTitreValue,
 
-            calculation.normality,
+            prepValues.normality,
 
-            calculation.proteinFactor,
+            prepValues.proteinFactor,
         ]);
 
 
@@ -414,27 +343,27 @@ const CalculationDetailProtein: React.FC<
 
             const sampleWeight =
                 toNumber(
-                    calculation.sampleWeight
+                    prepValues.sampleWeight
                 );
 
             const sampleTitre =
                 toNumber(
-                    calculation.sampleTitreValue
+                    prepValues.sampleTitreValue
                 );
 
             const blankTitre =
                 toNumber(
-                    calculation.blankTitreValue
+                    prepValues.blankTitreValue
                 );
 
             const normality =
                 toNumber(
-                    calculation.normality
+                    prepValues.normality
                 );
 
             const proteinFactor =
                 toNumber(
-                    calculation.proteinFactor
+                    prepValues.proteinFactor
                 );
 
 
@@ -698,27 +627,27 @@ const CalculationDetailProtein: React.FC<
 
             const sampleWeight =
                 toNumber(
-                    calculation.sampleWeight
+                    prepValues.sampleWeight
                 );
 
             const sampleTitre =
                 toNumber(
-                    calculation.sampleTitreValue
+                    prepValues.sampleTitreValue
                 );
 
             const blankTitre =
                 toNumber(
-                    calculation.blankTitreValue
+                    prepValues.blankTitreValue
                 );
 
             const normality =
                 toNumber(
-                    calculation.normality
+                    prepValues.normality
                 );
 
             const proteinFactor =
                 toNumber(
-                    calculation.proteinFactor
+                    prepValues.proteinFactor
                 );
 
 
@@ -730,6 +659,15 @@ const CalculationDetailProtein: React.FC<
 
             const denominator1000 =
                 calculation.denominator1000;
+
+
+            // Save the preparation and the values used (shown in the result and the report).
+            onFieldChange(calculation.id, "selectedSamplePreparationLabel", selectedSamplePrep.label);
+            onFieldChange(calculation.id, "sampleWeight", prepValues.sampleWeight);
+            onFieldChange(calculation.id, "sampleTitreValue", prepValues.sampleTitreValue);
+            onFieldChange(calculation.id, "blankTitreValue", prepValues.blankTitreValue);
+            onFieldChange(calculation.id, "normality", prepValues.normality);
+            onFieldChange(calculation.id, "proteinFactor", prepValues.proteinFactor);
 
 
             // ====================================================
@@ -1264,62 +1202,7 @@ const CalculationDetailProtein: React.FC<
 ">
 
 
-                                    {/* =================================
-                                    SAMPLE PREPARATION
-                                ================================= */}
 
-                                    <div className="
-                                    bg-gradient-to-r
-                                    from-emerald-50
-                                    to-slate-50
-                                    rounded-lg
-                                    p-4
-                                    border-2
-                                    border-emerald-200
-                                ">
-
-                                        <label className="
-                                        block
-                                        text-sm
-                                        font-bold
-                                        text-gray-700
-                                        mb-2
-                                    ">
-
-                                            Select Sample Preparation
-
-                                        </label>
-
-
-                                        <CustomDropdown
-                                            options={
-                                                samplePreparations.map(
-                                                    prep => ({
-                                                        value:
-                                                            prep.label,
-
-                                                        label:
-                                                            prep.label,
-                                                    })
-                                                )
-                                            }
-
-                                            value={
-                                                calculation
-                                                    .selectedSamplePreparationLabel
-                                                || ""
-                                            }
-
-                                            onChange={handleSamplePreparationChange}
-
-                                            placeholder="
-                                            Select sample preparation...
-                                        "
-
-                                            colorScheme="emerald"
-                                        />
-
-                                    </div>
 
 
                                     {/* =================================
@@ -1515,9 +1398,7 @@ const CalculationDetailProtein: React.FC<
                                             font-medium
                                         ">
 
-                                                Please select a sample
-                                                preparation to enable
-                                                calculation
+                                                Add a Sample Preparation first to enable calculation
 
                                             </p>
 

@@ -661,7 +661,7 @@ const AasWaterPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <AasWaterCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

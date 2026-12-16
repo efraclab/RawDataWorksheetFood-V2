@@ -1,6 +1,5 @@
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import CustomDropdown from "../../../../shared/CustomDropdown";
 import type { SimpleEnvironmentCalculation, SimpleEnvironmentConfig, SimpleEnvironmentSamplePreparation } from "./types";
 
 const text = (value: unknown) => (value == null ? "" : String(value));
@@ -123,16 +122,6 @@ export default function SimpleEnvironmentCalculationDetail({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold text-emerald-900">Select Sample Preparation</label>
-            <CustomDropdown
-              options={samplePreparations.map((item) => ({ value: item.label, label: item.label }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(value) => { setCalculationError(null); onUpdate({ ...calculation, selectedSamplePreparationLabel: value || null, calculationResult: null }); }}
-              colorScheme="emerald"
-              disabled={isLocked || !canEditCalculations}
-            />
-          </div>
 
           <div className="rounded-lg border border-emerald-200 bg-slate-50 p-4 text-center font-mono text-sm font-semibold text-slate-700">
             {config.formula}

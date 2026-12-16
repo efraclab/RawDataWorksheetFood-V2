@@ -664,7 +664,7 @@ const IcpmsWaterPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <IcpmsWaterCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

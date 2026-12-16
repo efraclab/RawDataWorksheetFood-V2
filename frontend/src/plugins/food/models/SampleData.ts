@@ -12,4 +12,9 @@ export interface SampleData {
     analysisStartDate: string;
     analysisCompletionDate: string;
     tatDate: string;
+
+    // Analyst assigned to this test in the ERP (null when none).
+    analystUserId?: string | null;
+    analystLoginId?: string | null;
+    analystName?: string | null;
 }

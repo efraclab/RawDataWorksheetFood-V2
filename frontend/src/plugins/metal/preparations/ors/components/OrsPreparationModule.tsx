@@ -692,7 +692,7 @@ const OrsPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <OrsCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

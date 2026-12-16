@@ -693,7 +693,7 @@ const MeropenemPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <MeropenemCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

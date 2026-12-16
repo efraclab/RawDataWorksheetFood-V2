@@ -22,6 +22,23 @@ export interface V1ReportProps {
   logoSrc?: string;
 }
 
+/**
+ * Instruments, Chemicals/Reagents and Standards are no longer entered on the
+ * worksheet, so they are not printed (also hides data saved on old worksheets).
+ * Set to true to print them again. Must match SHOW_REFERENCE_SECTIONS in WorksheetDetails.tsx.
+ */
+const PRINT_REFERENCE_SECTIONS = false;
+
+/**
+ * Additional Info, Buffer, Mobile Phase and Diluent preparations are no longer
+ * entered on the worksheet, so they are not printed. Set to true to print them again.
+ * Must match SHOW_EXTRA_PREPARATION_SECTIONS in WorksheetDetails.tsx.
+ */
+const PRINT_EXTRA_PREPARATION_SECTIONS = false;
+
+// System Suitability and Attached (Parameter) Files are hidden in print.
+const PRINT_SUITABILITY_AND_FILES = false;
+
 const asArray = (v: any): any[] => Array.isArray(v) ? v : [];
 const first = (...v: any[]) => v.find(x => x !== undefined && x !== null && String(x).trim() !== "") ?? "";
 const text = (v: any, fallback = "N/A") => {
@@ -141,6 +158,11 @@ function PreparationBlock({ param }: { param:any }) {
   raw.forEach((p:any)=>{
     const cat = String(first(p?.preparationCategory,p?.category,p?.preparationType,"preparation")).toLowerCase();
     if (cat === "system_suitability") return;
+    if (
+      !PRINT_EXTRA_PREPARATION_SECTIONS &&
+      (cat.includes("buffer") || cat.includes("mobile") || cat.includes("diluent"))
+    )
+      return;
     const key = cat.includes("buffer") ? "BUFFER PREPARATIONS" : cat.includes("mobile") ? "MOBILE PHASE PREPARATIONS" : cat.includes("diluent") ? "DILUENT PREPARATIONS" : cat.includes("sample") || cat.includes("lod") ? "SAMPLE PREPARATIONS" : "PREPARATION DETAILS";
     (groups[key] ??= []).push(p);
   });
@@ -401,6 +423,7 @@ function SuitabilityBlock({ param }: { param:any }) {
 }
 
 function AdditionalInfo({ param }: { param:any }) {
+  if (!PRINT_EXTRA_PREPARATION_SECTIONS) return null;
   const value = first(param?.additional_info,param?.additionalInfo,param?.other_info,param?.otherInfo);
   if (!value) return null;
   return <div>{sectionTitle("ADDITIONAL INFORMATION")}<div className="v1-box">{htmlToText(value)}</div></div>;
@@ -945,20 +968,24 @@ export default function V1StyleLabPrintReport({
                 )
               </h3>
 
-              <Instruments
-                param={param}
-                all={instruments}
-              />
+              {PRINT_REFERENCE_SECTIONS && (
+                <>
+                  <Instruments
+                    param={param}
+                    all={instruments}
+                  />
 
-              <Chemicals
-                param={param}
-                all={chemicals}
-              />
+                  <Chemicals
+                    param={param}
+                    all={chemicals}
+                  />
 
-              <Standards
-                param={param}
-                all={standards}
-              />
+                  <Standards
+                    param={param}
+                    all={standards}
+                  />
+                </>
+              )}
 
               <Media
                 param={param}
@@ -969,13 +996,13 @@ export default function V1StyleLabPrintReport({
 
               <CalculationBlock param={param} />
 
-              <SuitabilityBlock param={param} />
+              {PRINT_SUITABILITY_AND_FILES && <SuitabilityBlock param={param} />}
 
               <AdditionalInfo param={param} />
 
               <Signature param={param} />
 
-              <AttachedFiles param={param} />
+              {PRINT_SUITABILITY_AND_FILES && <AttachedFiles param={param} />}
             </section>
           ))
         )}

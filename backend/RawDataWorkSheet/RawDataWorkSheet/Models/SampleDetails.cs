@@ -17,5 +17,14 @@
         public string? AnalysisStartDate { get; set; }
         public string? AnalysisCompletionDate { get; set; }
         public string Status { get; set; }
+
+        // Analyst assigned to this test in the ERP (TRN205.TRN2_ANALYSIST_NAME -> USERFILE).
+        // AnalystUserId  = USERFILE.USERID      (example: USR618)
+        // AnalystLoginId = USERFILE.USERLOGINID (example: EC57120)
+        // AnalystName    = USERFILE.USERNAME
+        // All three are null when the ERP has no analyst for the test.
+        public string? AnalystUserId { get; set; }
+        public string? AnalystLoginId { get; set; }
+        public string? AnalystName { get; set; }
     }
 }

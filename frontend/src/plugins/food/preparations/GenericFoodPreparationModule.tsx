@@ -375,8 +375,8 @@ const GenericFoodPreparationModule = forwardRef<
   const CalculationDetail = calculationComponent;
 
   const calculationsSection = useMemo(() => {
-    if (!completed) return null;
-
+    // Calculations are always available; they no longer wait for
+    // "Mark Preparation as Complete".
     return (
       <section className="mt-8 pb-10">
         <div className="mx-6 flex items-center gap-4 py-2">

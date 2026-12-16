@@ -443,7 +443,7 @@ const Lithosun400PreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <Lithosun400CalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

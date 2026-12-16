@@ -669,7 +669,7 @@ const IcpmsIchQ3dPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <IcpmsIchQ3dCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

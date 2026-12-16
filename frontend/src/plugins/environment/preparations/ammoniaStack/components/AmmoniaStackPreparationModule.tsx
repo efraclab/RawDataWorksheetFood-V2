@@ -269,7 +269,7 @@ const AmmoniaStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleD
               />
             </div>
 
-            {completed && (
+            {(
               <AmmoniaStackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

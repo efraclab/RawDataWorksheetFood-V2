@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationPM25 } from "../models/CalculationPM25";
 import type { SamplePreparationPM25 } from "../models/SamplePreparationPM25";
 import { calculatePM25 } from "../calculation";
@@ -133,27 +132,6 @@ export default function CalculationDetailPM25({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">
-              Select Sample Preparation
-            </label>
-            <CustomDropdown
-              options={samplePreparations.map((item) => ({
-                value: item.label,
-                label: item.label,
-              }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(value) =>
-                onUpdate({
-                  ...calculation,
-                  selectedSamplePreparationLabel: value || null,
-                  calculationResult: null,
-                })
-              }
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
 
           {selected && (
             <>

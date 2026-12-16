@@ -24,8 +24,6 @@ import type {
     SamplePreparationArtificialSweetner
 } from "../models/SamplePreparationArtificialSweetner";
 
-import CustomDropdown
-    from "../../../../../shared/CustomDropdown";
 
 
 // ============================================================
@@ -124,7 +122,7 @@ const CalculationDetailArtificialSweetner:
                         .selectedSamplePreparationLabel
                 ) {
 
-                    return undefined;
+                    return samplePreparations[0];
 
                 }
 
@@ -133,7 +131,7 @@ const CalculationDetailArtificialSweetner:
                         preparation.label ===
                         calculation
                             .selectedSamplePreparationLabel
-                );
+                ) ?? samplePreparations[0];
 
             }, [
 
@@ -499,33 +497,6 @@ const CalculationDetailArtificialSweetner:
         // SAMPLE PREPARATION CHANGE
         // ========================================================
 
-        const handleSamplePreparationChange =
-            (
-                value: string
-            ) => {
-
-                // -----------------------------------------------
-                // SAVE SELECTED PREPARATION
-                // -----------------------------------------------
-
-                onFieldChange(
-                    calculation.id,
-                    "selectedSamplePreparationLabel",
-                    value
-                );
-
-
-                // -----------------------------------------------
-                // CLEAR PREVIOUS RESULT
-                // -----------------------------------------------
-
-                onFieldChange(
-                    calculation.id,
-                    "calculationResult",
-                    null
-                );
-
-            };
 
 
         // ========================================================
@@ -848,68 +819,6 @@ const CalculationDetailArtificialSweetner:
                                 SAMPLE PREPARATION DROPDOWN
                             ================================================= */}
 
-                                <div
-                                    className="
-                                    bg-gradient-to-r
-                                    from-emerald-50
-                                    to-slate-50
-                                    rounded-lg
-                                    p-4
-                                    border-2
-                                    border-emerald-200
-                                "
-                                >
-
-                                    <label
-                                        className="
-                                        block
-                                        text-sm
-                                        font-bold
-                                        text-gray-700
-                                        mb-2
-                                    "
-                                    >
-
-                                        Select Sample Preparation
-
-                                    </label>
-
-
-                                    <CustomDropdown
-
-                                        options={
-                                            samplePreparations.map(
-                                                preparation => ({
-
-                                                    value:
-                                                        preparation.label,
-
-                                                    label:
-                                                        preparation.label
-
-                                                })
-                                            )
-                                        }
-
-                                        value={
-                                            calculation
-                                                .selectedSamplePreparationLabel
-                                            || ""
-                                        }
-
-                                        onChange={
-                                            handleSamplePreparationChange
-                                        }
-
-                                        placeholder="
-                                        Select sample preparation
-                                    "
-
-                                        colorScheme="emerald"
-
-                                    />
-
-                                </div>
 
 
                                 {/* =================================================

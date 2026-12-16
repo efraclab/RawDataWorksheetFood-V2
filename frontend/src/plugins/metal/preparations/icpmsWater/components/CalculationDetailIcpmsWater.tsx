@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { Calculator, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationIcpmsWater } from "../models/CalculationIcpmsWater";
 import type { SamplePreparationIcpmsWater } from "../models/SamplePreparationIcpmsWater";
 import { calculateIcpmsWater } from "../calculation";
@@ -36,7 +35,7 @@ const CalculationDetailIcpmsWater: React.FC<CalculationDetailIcpmsWaterProps> = 
   const [expanded, setExpanded] = useState(true);
 
   const selected = useMemo(
-    () => samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ?? null,
+    () => samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -56,19 +55,6 @@ const CalculationDetailIcpmsWater: React.FC<CalculationDetailIcpmsWaterProps> = 
       v2Unit: v2?.unit1 ?? "ml",
     };
   }, [selected]);
-
-  const handlePreparationChange = (value: string) => {
-    onUpdate({
-      ...calculation,
-      selectedSamplePreparationLabel: value || null,
-      v1: null,
-      v2: null,
-      instrumentConcentrationSample: "",
-      instrumentConcentrationBlank: "",
-      calculationResult: null,
-      calculationResultUnit: "mg/L",
-    });
-  };
 
   const update = <K extends keyof CalculationIcpmsWater>(field: K, value: CalculationIcpmsWater[K]) => {
     // Acceptance-limit edits must not clear an existing calculated result.
@@ -149,10 +135,6 @@ const CalculationDetailIcpmsWater: React.FC<CalculationDetailIcpmsWaterProps> = 
       </div>
 
       {expanded && <div className="bg-gradient-to-b from-white via-white to-slate-50"><div className="space-y-6 p-6">
-        <div className="rounded-lg border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 to-slate-50 p-4">
-          <label className="mb-2 block text-sm font-bold text-slate-700">Select Sample Preparation</label>
-          <CustomDropdown options={samplePreparations.map((p) => ({ value: p.label, label: p.label }))} value={calculation.selectedSamplePreparationLabel ?? ""} onChange={handlePreparationChange} placeholder="Select sample preparation..." colorScheme="emerald" disabled={isLocked} />
-        </div>
 
         {selected && errors.length > 0 && <div className="rounded-lg border-b-2 border-red-200 bg-red-50 px-5 py-4"><h4 className="mb-2 text-sm font-bold text-red-800">Validation Errors</h4><ul className="space-y-1">{errors.map((e) => <li key={e} className="text-xs text-red-700">• {e}</li>)}</ul></div>}
 

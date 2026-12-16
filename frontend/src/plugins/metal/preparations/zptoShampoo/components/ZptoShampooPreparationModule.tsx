@@ -713,7 +713,7 @@ const ZptoShampooPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <ZptoShampooCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

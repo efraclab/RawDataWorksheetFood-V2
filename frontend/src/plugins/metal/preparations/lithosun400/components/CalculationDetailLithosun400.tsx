@@ -213,32 +213,6 @@ export default function CalculationDetailLithosun400({
 
       {expanded && (
         <div className="space-y-6 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">
-              Select Sample Preparation
-            </label>
-            <select
-              disabled={isLocked}
-              value={calculation.selectedSamplePreparationId == null
-                ? ''
-                : String(calculation.selectedSamplePreparationId)}
-              onChange={(event) => update({
-                selectedSamplePreparationId: event.target.value
-                  ? Number(event.target.value)
-                  : null,
-                stages: HOURS.map((hour) => getStage(calculation, hour)),
-              })}
-              className={inputClass}
-            >
-              <option value="">Select sample preparation</option>
-              {samplePreparations.map((preparation) => (
-                <option key={preparation.id} value={preparation.id}>
-                  {preparation.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {selected ? (
             HOURS.map((hour) => {
               const calculationStage = getStage(calculation, hour);
@@ -419,7 +393,7 @@ export default function CalculationDetailLithosun400({
             })
           ) : (
             <div className="rounded-lg border border-dashed border-emerald-300 p-8 text-center text-sm text-slate-500">
-              Select a sample preparation to view the three dissolution stages.
+              Add a Sample Preparation first to view the three dissolution stages.
             </div>
           )}
         </div>

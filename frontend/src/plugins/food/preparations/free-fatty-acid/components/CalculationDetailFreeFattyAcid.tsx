@@ -24,8 +24,6 @@ import type {
     SamplePreparationFreeFattyAcid
 } from "../models/SamplePreparationFreeFattyAcid";
 
-import CustomDropdown
-    from "../../../../../shared/CustomDropdown";
 
 
 // ============================================================
@@ -124,7 +122,7 @@ const CalculationDetailFreeFattyAcid:
                         .selectedSamplePreparationLabel
                 ) {
 
-                    return undefined;
+                    return samplePreparations[0];
 
                 }
 
@@ -133,7 +131,7 @@ const CalculationDetailFreeFattyAcid:
                         preparation.label ===
                         calculation
                             .selectedSamplePreparationLabel
-                );
+                ) ?? samplePreparations[0];
 
             }, [
 
@@ -525,25 +523,6 @@ const CalculationDetailFreeFattyAcid:
         // SAMPLE PREPARATION CHANGE
         // ========================================================
 
-        const handleSamplePreparationChange =
-            (
-                value: string
-            ) => {
-
-                onFieldChange(
-                    calculation.id,
-                    "selectedSamplePreparationLabel",
-                    value
-                );
-
-
-                onFieldChange(
-                    calculation.id,
-                    "calculationResult",
-                    null
-                );
-
-            };
 
 
         // ========================================================
@@ -870,68 +849,6 @@ const CalculationDetailFreeFattyAcid:
                                     SAMPLE PREPARATION DROPDOWN
                                 ================================================= */}
 
-                                <div
-                                    className="
-                                        bg-gradient-to-r
-                                        from-emerald-50
-                                        to-slate-50
-                                        rounded-lg
-                                        p-4
-                                        border-2
-                                        border-emerald-200
-                                    "
-                                >
-
-                                    <label
-                                        className="
-                                            block
-                                            text-sm
-                                            font-bold
-                                            text-gray-700
-                                            mb-2
-                                        "
-                                    >
-
-                                        Select Sample Preparation
-
-                                    </label>
-
-
-                                    <CustomDropdown
-
-                                        options={
-                                            samplePreparations.map(
-                                                preparation => ({
-
-                                                    value:
-                                                        preparation.label,
-
-                                                    label:
-                                                        preparation.label
-
-                                                })
-                                            )
-                                        }
-
-                                        value={
-                                            calculation
-                                                .selectedSamplePreparationLabel
-                                            || ""
-                                        }
-
-                                        onChange={
-                                            handleSamplePreparationChange
-                                        }
-
-                                        placeholder="
-                                            Select sample preparation
-                                        "
-
-                                        colorScheme="emerald"
-
-                                    />
-
-                                </div>
 
 
                                 {/* =================================================

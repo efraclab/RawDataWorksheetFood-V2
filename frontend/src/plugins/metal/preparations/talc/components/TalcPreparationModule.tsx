@@ -695,7 +695,7 @@ const TalcPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <TalcCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

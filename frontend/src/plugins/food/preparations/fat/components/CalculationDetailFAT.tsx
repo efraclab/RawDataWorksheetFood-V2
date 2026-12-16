@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import type { CalculationFat } from "../models/CalculationFat";
 import type { SamplePreparationFat } from "../models/SamplePreparationFAT";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 
 interface CalculationDetailFATProps {
     calculation: CalculationFat;
@@ -67,7 +66,7 @@ const CalculationDetailFAT: React.FC<CalculationDetailFATProps> = ({
 
     const selectedSamplePrep = samplePreparations.find(
         (prep) => prep.label === calculation.selectedSamplePreparationLabel
-    );
+    ) ?? samplePreparations[0];
     console.log("🔥 FAT RESTORE DEBUG", {
     calculation,
     selectedSamplePreparationLabel:
@@ -141,7 +140,7 @@ const CalculationDetailFAT: React.FC<CalculationDetailFATProps> = ({
         const warnings: string[] = [];
 
         if (!selectedSamplePrep) {
-            errors.push("Please select a Sample Preparation");
+            errors.push("Add a Sample Preparation first");
 
             return {
                 isValid: false,
@@ -329,7 +328,7 @@ useEffect(() => {
             onFieldChange(
                 calculation.id,
                 "calculationResult",
-                "Error: Please select a Sample Preparation."
+                "Error: Add a Sample Preparation first."
             );
 
             console.groupEnd();
@@ -347,6 +346,13 @@ useEffect(() => {
         const W1 = convertMassToG(W1_raw, W1_unit);
         const W2 = convertMassToG(W2_raw, W2_unit);
         const W3 = convertMassToG(W3_raw, W3_unit);
+
+        // Save which preparation was used (shown in the result and the report).
+        onFieldChange(
+            calculation.id,
+            "selectedSamplePreparationLabel",
+            selectedSamplePrep?.label ?? null
+        );
 
         // Store values in calculation
         onFieldChange(
@@ -534,27 +540,6 @@ useEffect(() => {
                             transition={{ duration: 0.3 }}
                         >
                             <div className="p-6 bg-gradient-to-b from-gray-50 to-white space-y-6">
-                                <div className="bg-gradient-to-r from-emerald-50 to-slate-50 rounded-lg p-4 border-2 border-emerald-200">
-                                    <label className="block text-sm font-bold text-gray-700 mb-2">
-                                        Select Sample Preparation
-                                    </label>
-                                    <CustomDropdown
-                                        options={samplePreparations.map((prep) => ({
-                                            value: prep.label,
-                                            label: prep.label,
-                                        }))}
-                                        value={calculation.selectedSamplePreparationLabel || ""}
-                                        onChange={(value) =>
-                                            onFieldChange(
-                                                calculation.id,
-                                                "selectedSamplePreparationLabel",
-                                                value
-                                            )
-                                        }
-                                        placeholder="Select sample preparation..."
-                                        colorScheme="emerald"
-                                    />
-                                </div>
 
                                 {selectedSamplePrep && <FormulaDisplay />}
 
@@ -625,7 +610,7 @@ useEffect(() => {
                                 {!selectedSamplePrep && (
                                     <div className="bg-emerald-50 border-2 border-emerald-300 rounded-lg p-3 text-center">
                                         <p className="text-xs text-emerald-800 font-medium">
-                                            Please select a sample preparation to enable calculation
+                                            Add a Sample Preparation first to enable calculation
                                         </p>
                                     </div>
                                 )}

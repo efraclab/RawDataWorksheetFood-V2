@@ -269,7 +269,7 @@ const H2SStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData,
               />
             </div>
 
-            {completed && (
+            {(
               <H2SStackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

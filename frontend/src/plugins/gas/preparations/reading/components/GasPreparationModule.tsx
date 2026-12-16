@@ -588,7 +588,7 @@ const GasPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <GasCalculationSection
               config={config}
               calculations={calculations}

@@ -24,6 +24,13 @@ interface Props {
     onToggleParameter: (parameter: ParameterDetail) => void;
 
     /**
+     * Optional. When provided, this content is drawn directly under the
+     * parameter card that is currently expanded (so each parameter shows
+     * its own overview right below it).
+     */
+    renderExpandedContent?: (parameter: ParameterDetail) => React.ReactNode;
+
+    /**
      * Worksheet status.
      *
      * Used to control whether a NEW parameter can be added.
@@ -125,6 +132,7 @@ const FoodParameterManager: React.FC<Props> = ({
     onAddParameter,
     onToggleParameter,
     onDeleteParameter,
+    renderExpandedContent,
     worksheetStatus,
     role
 }) => {
@@ -540,8 +548,8 @@ const FoodParameterManager: React.FC<Props> = ({
                             ] || STATUS_COLORS.created;
 
                         return (
+                            <React.Fragment key={parameter.id}>
                             <motion.div
-                                key={parameter.id}
                                 initial={{
                                     opacity: 0,
                                     x: -20
@@ -982,6 +990,13 @@ const FoodParameterManager: React.FC<Props> = ({
                                         )}
                                 </div>
                             </motion.div>
+
+                            {isExpanded && renderExpandedContent && (
+                                <div className="mt-3">
+                                    {renderExpandedContent(parameter)}
+                                </div>
+                            )}
+                            </React.Fragment>
                         );
                     })}
                 </div>

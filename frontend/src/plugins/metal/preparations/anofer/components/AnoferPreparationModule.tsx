@@ -697,7 +697,7 @@ const AnoferPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <AnoferCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

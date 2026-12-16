@@ -669,7 +669,7 @@ const IcpOesPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <IcpOesCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

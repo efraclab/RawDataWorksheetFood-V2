@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationNO2Ambient } from "../models/CalculationNO2Ambient";
 import type { SamplePreparationNO2Ambient } from "../models/SamplePreparationNO2Ambient";
 import { calculateNO2Ambient } from "../calculation";
@@ -89,16 +88,6 @@ export default function CalculationDetailNO2Ambient({ calculation, samplePrepara
       </div>
 
       {expanded && <div className="space-y-5 p-6">
-        <div className="rounded-lg border border-emerald-200 p-4">
-          <label className="mb-2 block text-sm font-bold">Select Sample Preparation</label>
-          <CustomDropdown
-            options={samplePreparations.map((item) => ({ value: item.label, label: item.label }))}
-            value={calculation.selectedSamplePreparationLabel ?? ""}
-            onChange={(value) => onUpdate({ ...calculation, selectedSamplePreparationLabel: value || null, calculationResult: null })}
-            colorScheme="emerald"
-            disabled={isLocked}
-          />
-        </div>
 
         {selected && <>
           <div className="rounded-lg border border-emerald-200 bg-slate-50 p-4 text-center font-mono text-xs">

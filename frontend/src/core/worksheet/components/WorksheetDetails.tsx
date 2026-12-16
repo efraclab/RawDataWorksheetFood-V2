@@ -139,6 +139,24 @@ function toFilePayload(
 }
 
 
+/**
+ * Instruments, Reagents & Chemicals and Standards sections (and "Copy from
+ * Worksheet", which only copies those three) are hidden on the worksheet.
+ * Their state and save logic are kept, so data already saved is not lost.
+ * Set to true to show them again.
+ */
+const SHOW_REFERENCE_SECTIONS = false;
+
+/**
+ * Additional Info, Buffer, Mobile Phase and Diluent Preparation are hidden on
+ * the worksheet. Their state and save logic are kept, so saved data is not lost.
+ * Set to true to show them again.
+ */
+const SHOW_EXTRA_PREPARATION_SECTIONS = false;
+
+// System Suitability and Parameter Files are hidden. Set to true to show them again.
+const SHOW_SUITABILITY_AND_FILES = false;
+
 export default function WorksheetDetails({
   worksheetId,
   lab,
@@ -1122,18 +1140,9 @@ export default function WorksheetDetails({
         isAnalystRevisionStarted
       ));
 
-  const handleAddParameter = (parameter: SampleData) => {
-    // V1 rule: never add the same parameter twice.
-    if (
-      addedParameters.some(
-        (added) => added.paraCode === parameter.paraCode
-      )
-    ) {
-      return;
-    }
-
-    // V1 rule: create the parameter first, but do NOT add it to
-    // addedParameters until an analyst has been selected.
+  // Builds a blank parameter from an ERP sample row. Used both by the
+  // manual Add Parameter flow and by the automatic assignment below.
+  const createParameterFromSample = (parameter: SampleData): ParameterDetail => {
     const newParameter: ParameterDetail = {
       preparationCompletedBy: null,
       preparationCompletedAt: null,
@@ -1171,9 +1180,130 @@ export default function WorksheetDetails({
       files: [],
     };
 
-    setPendingParameter(newParameter);
+    return newParameter;
+  };
+
+  const handleAddParameter = (parameter: SampleData) => {
+    // V1 rule: never add the same parameter twice.
+    if (
+      addedParameters.some(
+        (added) => added.paraCode === parameter.paraCode
+      )
+    ) {
+      return;
+    }
+
+    // V1 rule: create the parameter first, but do NOT add it to
+    // addedParameters until an analyst has been selected.
+    setPendingParameter(createParameterFromSample(parameter));
     setShowAnalystDialog(true);
   };
+
+  // ============================================================
+  // AUTOMATIC PARAMETERS + ANALYSTS (reviewer, empty worksheet)
+  //
+  // The ERP already knows which analyst owns each test
+  // (TRN205.TRN2_ANALYSIST_NAME -> USERFILE). When a reviewer opens a
+  // worksheet that has no parameters yet, every ERP parameter whose
+  // analyst is also a user of this app is added automatically.
+  // Parameters whose ERP analyst is missing or is not an app user are
+  // skipped; the reviewer adds those with Add Parameter as before.
+  // The result is only in the page until Save Draft is clicked.
+  // ============================================================
+  const autoAssignDoneRef = useRef(false);
+
+  useEffect(() => {
+    if (autoAssignDoneRef.current) return;
+    if (isLoading || !worksheet) return;
+
+    // TEMPORARY DEBUG - remove once auto-assign works.
+    console.log("[auto-assign]", {
+      role: normalizedRole,
+      addedParameters: addedParameters.length,
+      availableParameters: availableParameters.length,
+      analysts: analysts.length,
+      firstSample: availableParameters[0],
+      firstAnalyst: analysts[0],
+    });
+
+    if (normalizedRole !== "reviewer") return;
+
+    if (addedParameters.length > 0) {
+      autoAssignDoneRef.current = true;
+      return;
+    }
+
+    if (availableParameters.length === 0 || analysts.length === 0) return;
+
+    autoAssignDoneRef.current = true;
+
+    const norm = (value: unknown) => String(value ?? "").trim().toLowerCase();
+
+    const findAppAnalyst = (sample: SampleData) => {
+      const keys = [sample.analystLoginId, sample.analystUserId]
+        .map(norm)
+        .filter(Boolean);
+      if (keys.length === 0) return null;
+
+      return (
+        analysts.find((a: any) =>
+          keys.includes(norm(a.employeeId ?? a.empId ?? a.emp_id ?? a.id))
+        ) ?? null
+      );
+    };
+
+    const seen = new Set<string>();
+    const autoParameters: ParameterDetail[] = [];
+    let skipped = 0;
+
+    availableParameters.forEach((sample) => {
+      if (seen.has(sample.paraCode)) return;
+      seen.add(sample.paraCode);
+
+      const appAnalyst: any = findAppAnalyst(sample);
+      if (!appAnalyst) {
+        // No matching analyst: still add the parameter, without an
+        // analyst. Submit for Analysis is blocked until one is chosen.
+        skipped += 1;
+        autoParameters.push(createParameterFromSample(sample));
+        return;
+      }
+
+      autoParameters.push({
+        ...createParameterFromSample(sample),
+        analyzedBy: String(
+          appAnalyst.employeeId ?? appAnalyst.empId ?? appAnalyst.emp_id ?? appAnalyst.id
+        ),
+        analyzedByName: String(
+          appAnalyst.employeeName ??
+            appAnalyst.empName ??
+            appAnalyst.emp_name ??
+            appAnalyst.name ??
+            sample.analystName ??
+            ""
+        ),
+        status: "CREATED",
+      });
+    });
+
+    if (skipped > 0) {
+      console.info(
+        `Auto-assign: ${skipped} parameter(s) added without an analyst (no ERP analyst, or analyst is not an app user).`
+      );
+    }
+
+    if (autoParameters.length > 0) {
+      setAddedParameters(autoParameters);
+      setExpandedParameterId(autoParameters[0].id);
+    }
+  }, [
+    isLoading,
+    worksheet,
+    normalizedRole,
+    addedParameters,
+    availableParameters,
+    analysts,
+  ]);
 
   // V1 rule: the parameter is committed only after the analyst
   // selection is confirmed. Both employee ID and employee name
@@ -2227,6 +2357,14 @@ export default function WorksheetDetails({
     if (normalizedRole !== "reviewer") return;
     const created = addedParameters.filter(p => normalizeStatus(p.status) === "created");
     if (!created.length) { showWorkflowToast("No parameters with 'created' status to submit", "error"); return; }
+    const withoutAnalyst = created.filter(p => !p.analyzedBy);
+    if (withoutAnalyst.length) {
+      showWorkflowToast(
+        `Assign an analyst first. Delete and re-add with Add Parameter: ${withoutAnalyst.map(p => p.parameterName).join(", ")}`,
+        "error"
+      );
+      return;
+    }
     setIsSubmitting(true);
     try {
       if (normalizedWorksheetStatus === "draft") {
@@ -2422,174 +2560,10 @@ export default function WorksheetDetails({
     onPrintReport: handlePrintReport,
   };
 
-  // ============================================================
-  // LOADING
-  // ============================================================
-
-  if (isLoading) {
-    return (
-      <WorksheetShell {...shellProps}>
-        <div
-          className="
-            min-h-full
-            bg-[#10182d]
-            px-4
-            py-8
-            md:px-6
-          "
-        >
-          <div
-            className="
-              mx-auto
-              max-w-[1000px]
-              rounded-[14px]
-              bg-white
-              p-10
-              text-center
-              shadow-[0_4px_16px_rgba(15,23,42,0.20)]
-            "
-          >
-            <div
-              className="
-                text-[14px]
-                font-semibold
-                text-slate-700
-              "
-            >
-              Loading worksheet...
-            </div>
-          </div>
-        </div>
-      </WorksheetShell>
-    );
-  }
-
-  // ============================================================
-  // ERROR
-  // ============================================================
-
-  if (error || !worksheet) {
-    return (
-      <WorksheetShell {...shellProps}>
-        <div
-          className="
-            min-h-full
-            bg-[#10182d]
-            px-4
-            py-8
-            md:px-6
-          "
-        >
-          <div
-            className="
-              mx-auto
-              max-w-[1000px]
-              rounded-[14px]
-              bg-white
-              p-8
-              shadow-[0_4px_16px_rgba(15,23,42,0.20)]
-            "
-          >
-            <h1
-              className="
-                text-[21px]
-                font-bold
-                text-red-700
-              "
-            >
-              Unable to load worksheet
-            </h1>
-
-            <p
-              className="
-                mt-3
-                text-[13px]
-                text-slate-600
-              "
-            >
-              {error ?? "Worksheet not found."}
-            </p>
-          </div>
-        </div>
-      </WorksheetShell>
-    );
-  }
-
-  // ============================================================
-  // MAIN
-  // ============================================================
-
-  return (
+  // Everything shown for the expanded parameter: overview, analysis lock/actions,
+  // preparations, calculations. Drawn under that parameter's card.
+  const renderParameterDetail = () => (
     <>
-      <WorksheetShell {...shellProps}>
-      <div
-        className="
-          min-h-full
-          bg-[#10182d]
-          px-4
-          py-6
-          md:px-6
-          md:py-8
-        "
-      >
-        {/* ======================================================
-            V1 MAIN WHITE WORKSHEET CARD
-           ====================================================== */}
-
-        <div
-          className="
-            mx-auto
-            max-w-[1000px]
-            rounded-[14px]
-            bg-white
-            px-7
-            pb-10
-            pt-7
-            shadow-[0_4px_16px_rgba(15,23,42,0.20)]
-            relative
-            md:px-8
-          "
-        >
-
-        <FoodWorksheetHeader
-            worksheetId={displayWorksheetId}
-            registrationNo={registrationNo}
-            sampleName={sampleName}
-            parameterCount={parameterCount}
-            dueDate={dueDate}
-            displayStatus={worksheetStatus}
-        />
-
-          {/* ====================================================
-              V1 WORKSHEET INFORMATION
-             ==================================================== */}
-
-          <FoodWorksheetInfo
-            sampleName={sampleParticulars}
-            parameterName={testsRequired}
-            methodName={methodsRequired}
-          />
-
-          {/* ====================================================
-              FOOD PARAMETER MANAGEMENT
-
-              V1 parameter-management behavior is now handled by
-              the Food plugin component. Preparation Management is
-              intentionally excluded from this migration phase.
-             ==================================================== */}
-
-          <FoodParameterManager
-            parameterCount={parameterCount}
-            addedParameters={addedParameters}
-            availableParameters={availableToAdd}
-            expandedParameterId={expandedParameterId}
-            worksheetStatus={worksheetStatus}
-            role={localStorage.getItem("Role") ?? ""}
-            onAddParameter={handleAddParameter}
-            onToggleParameter={handleToggleParameter}
-            onDeleteParameter={handleDeleteParameter}
-          />
-
           {/* ====================================================
               V1 PARAMETER OVERVIEW
 
@@ -2697,6 +2671,8 @@ export default function WorksheetDetails({
               approvedAtReviewer={(selectedParameter as any).approvedAtReviewer ?? null}
             />
 
+              {SHOW_REFERENCE_SECTIONS && (
+                <>
               <div className="mb-4 flex justify-end">
                 <button
                   type="button"
@@ -2786,6 +2762,11 @@ export default function WorksheetDetails({
                 }
               />
 
+                </>
+              )}
+
+              {SHOW_EXTRA_PREPARATION_SECTIONS && (
+                <>
               <FoodAdditionalInfo
                 parameterId={selectedParameter.id}
                 enabled={
@@ -3051,6 +3032,9 @@ export default function WorksheetDetails({
                 )}
               </AnimatePresence>
 
+                </>
+              )}
+
               <CopyFromWorksheetDialog
                 isOpen={showCopyWorksheetDialog}
                 onClose={() =>
@@ -3105,16 +3089,22 @@ export default function WorksheetDetails({
                 isLocked={isPreparationLocked}
                 canUnlockPreparation={canUnlockPreparation}
                 canEditCalculations={canEditCalculations}
-                worksheet={selectedParameter}
+                // The parameter-level completion date is shared by every test on
+                // the parameter. Modules that fall back to it would show a new
+                // test (e.g. Amino Acid) as "completed" because another test
+                // (e.g. Acid Value) was completed. Each saved preparation record
+                // carries its own isPreparationCompleted / completedAt (see
+                // handleSaveDraft), so modules must use only those.
+                worksheet={{ ...selectedParameter, preparationCompletedAt: null }}
                 ref={preparationEngineRef}
-                onLockPreparation={(parameterId) => {
-                  if (parameterId !== selectedParameter.id) return;
-                  setPreparationLockedPerParam(prev => ({ ...prev, [parameterId]: true }));
-                }}
-                onUnlockPreparation={(parameterId) => {
-                  if (parameterId !== selectedParameter.id) return;
-                  setPreparationLockedPerParam(prev => ({ ...prev, [parameterId]: false }));
-                }}
+                // "Mark as Complete" inside a preparation module locks only that
+                // module (each module keeps its own `completed` state). It must NOT
+                // lock the whole parameter: that disabled "+ Add Preparation",
+                // "Add Calculation" and every other section after the first test
+                // was completed. The parameter lock is decided by the workflow
+                // status only (Analysis Pending / Completed / Revision / Approved).
+                onLockPreparation={() => undefined}
+                onUnlockPreparation={() => undefined}
               />
             </>
           )}
@@ -3122,6 +3112,8 @@ export default function WorksheetDetails({
 
           {selectedParameter && (
             <>
+              {SHOW_SUITABILITY_AND_FILES && (
+              <>
               <FoodSystemSuitability
                 parameterId={selectedParameter.id}
                 enabled={
@@ -3223,14 +3215,191 @@ export default function WorksheetDetails({
                 }
                 isLocked={isPreparationLocked}
               />
-            {normalizedRole === "analyst" && selectedParameterStatus === "analysis completed" && (
-              <div
-                className="absolute inset-0 z-50 bg-white/20 backdrop-blur-[0.5px] cursor-not-allowed"
-                aria-hidden="true"
-              />
-            )}
+              </>
+              )}
+            {/* Removed: a full-card overlay was drawn here for the Analyst when the
+                open parameter was "Analysis Completed". It covered the WHOLE
+                worksheet card (absolute inset-0 inside the card), so the Analyst
+                could not click any other parameter until the Reviewer acted.
+                The parameter is already read-only through isPreparationLocked. */}
             </>
           )}
+
+    </>
+  );
+
+  // ============================================================
+  // LOADING
+  // ============================================================
+
+  if (isLoading) {
+  return (
+      <WorksheetShell {...shellProps}>
+        <div
+          className="
+            min-h-full
+            bg-[#10182d]
+            px-4
+            py-8
+            md:px-6
+          "
+        >
+          <div
+            className="
+              mx-auto
+              max-w-[1000px]
+              rounded-[14px]
+              bg-white
+              p-10
+              text-center
+              shadow-[0_4px_16px_rgba(15,23,42,0.20)]
+            "
+          >
+            <div
+              className="
+                text-[14px]
+                font-semibold
+                text-slate-700
+              "
+            >
+              Loading worksheet...
+            </div>
+          </div>
+        </div>
+      </WorksheetShell>
+    );
+  }
+
+  // ============================================================
+  // ERROR
+  // ============================================================
+
+  if (error || !worksheet) {
+    return (
+      <WorksheetShell {...shellProps}>
+        <div
+          className="
+            min-h-full
+            bg-[#10182d]
+            px-4
+            py-8
+            md:px-6
+          "
+        >
+          <div
+            className="
+              mx-auto
+              max-w-[1000px]
+              rounded-[14px]
+              bg-white
+              p-8
+              shadow-[0_4px_16px_rgba(15,23,42,0.20)]
+            "
+          >
+            <h1
+              className="
+                text-[21px]
+                font-bold
+                text-red-700
+              "
+            >
+              Unable to load worksheet
+            </h1>
+
+            <p
+              className="
+                mt-3
+                text-[13px]
+                text-slate-600
+              "
+            >
+              {error ?? "Worksheet not found."}
+            </p>
+          </div>
+        </div>
+      </WorksheetShell>
+    );
+  }
+
+  // ============================================================
+  // MAIN
+  // ============================================================
+
+  return (
+    <>
+      <WorksheetShell {...shellProps}>
+      <div
+        className="
+          min-h-full
+          bg-[#10182d]
+          px-4
+          py-6
+          md:px-6
+          md:py-8
+        "
+      >
+        {/* ======================================================
+            V1 MAIN WHITE WORKSHEET CARD
+           ====================================================== */}
+
+        <div
+          className="
+            mx-auto
+            max-w-[1000px]
+            rounded-[14px]
+            bg-white
+            px-7
+            pb-10
+            pt-7
+            shadow-[0_4px_16px_rgba(15,23,42,0.20)]
+            relative
+            md:px-8
+          "
+        >
+
+        <FoodWorksheetHeader
+            worksheetId={displayWorksheetId}
+            registrationNo={registrationNo}
+            sampleName={sampleName}
+            parameterCount={parameterCount}
+            dueDate={dueDate}
+            displayStatus={worksheetStatus}
+        />
+
+          {/* ====================================================
+              V1 WORKSHEET INFORMATION
+             ==================================================== */}
+
+          <FoodWorksheetInfo
+            sampleName={sampleParticulars}
+            parameterName={testsRequired}
+            methodName={methodsRequired}
+          />
+
+          {/* ====================================================
+              FOOD PARAMETER MANAGEMENT
+
+              V1 parameter-management behavior is now handled by
+              the Food plugin component. Preparation Management is
+              intentionally excluded from this migration phase.
+             ==================================================== */}
+
+          <FoodParameterManager
+            parameterCount={parameterCount}
+            addedParameters={addedParameters}
+            availableParameters={availableToAdd}
+            expandedParameterId={expandedParameterId}
+            worksheetStatus={worksheetStatus}
+            role={localStorage.getItem("Role") ?? ""}
+            onAddParameter={handleAddParameter}
+            onToggleParameter={handleToggleParameter}
+            onDeleteParameter={handleDeleteParameter}
+            renderExpandedContent={() => renderParameterDetail()}
+          />
+
+          {/* The parameter overview and everything below it now render
+              directly under the expanded parameter card (see
+              renderParameterDetail and renderExpandedContent above). */}
 
           <AnalystSelectionDialog
             isOpen={showAnalystDialog}

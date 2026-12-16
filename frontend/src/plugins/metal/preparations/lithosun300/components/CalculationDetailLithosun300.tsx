@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
-import CustomDropdown from '../../../../../shared/CustomDropdown';
 import type { CalculationLithosun300 } from '../models/CalculationLithosun300';
 import type { SamplePreparationLithosun300 } from '../models/SamplePreparationLithosun300';
 import { calculateLithosun300 } from '../calculation';
@@ -39,7 +38,7 @@ export default function CalculationDetailLithosun300({
   const selected = useMemo(
     () => samplePreparations.find(
       (preparation) => preparation.label === calculation.selectedSamplePreparationLabel,
-    ) ?? null,
+    ) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -118,16 +117,6 @@ export default function CalculationDetailLithosun300({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">Select Sample Preparation</label>
-            <CustomDropdown
-              options={samplePreparations.map((preparation) => ({ value: preparation.label, label: preparation.label }))}
-              value={calculation.selectedSamplePreparationLabel ?? ''}
-              onChange={(value) => update({ selectedSamplePreparationLabel: value || null, results: emptyResults() })}
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
 
           {selected && (
             <>

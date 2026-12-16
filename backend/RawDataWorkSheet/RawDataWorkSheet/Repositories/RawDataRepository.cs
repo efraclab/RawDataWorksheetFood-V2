@@ -16,7 +16,7 @@ namespace RawDataWorkSheet.Repositories
 
         public async Task<IEnumerable<SampleDetails>> GetSampleDetailsByIdAsync(SampleDetailsRequest request)
         {
-            var query = @"SELECT 
+            var query = @"SELECT
         t1.TRN1REFNO                                                        AS RegistrationNo,
         t2.TRN2PRODALIAS                                                    AS SampleName,
         t2.TRN2PRODCD                                                       AS SampleCode,
@@ -31,17 +31,25 @@ namespace RawDataWorkSheet.Repositories
         CASE WHEN t1.trn1recdt         IS NOT NULL THEN FORMAT(t1.trn1recdt,        'dd/MM/yyyy') ELSE '' END AS RecieptDate,
         CASE WHEN t2.TRN2_ANA_STARTDT  IS NOT NULL THEN FORMAT(t2.TRN2_ANA_STARTDT,'dd/MM/yyyy') ELSE '' END AS AnalysisStartDate,
         CASE WHEN t2.TRN2COMPLETIONDT  IS NOT NULL THEN FORMAT(t2.TRN2COMPLETIONDT, 'dd/MM/yyyy') ELSE '' END AS AnalysisCompletionDate,
-        CASE 
-            WHEN t2.TRN2COMPLETIONDT IS NOT NULL AND t2.TRN2REPODT     IS NULL THEN 'Pending from QA End' 
-            WHEN t2.TRN2REPODT       IS NOT NULL AND t2.TRN2MdateofReport IS NULL THEN 'Report not Released' 
-            WHEN t2.TRN2COMPLETIONDT IS NULL                                   THEN 'Pending from Lab End' 
-            WHEN t2.TRN2MdateofReport IS NOT NULL                              THEN 'Report Delivered' 
-        END AS Status
+        CASE
+            WHEN t2.TRN2COMPLETIONDT IS NOT NULL AND t2.TRN2REPODT     IS NULL THEN 'Pending from QA End'
+            WHEN t2.TRN2REPODT       IS NOT NULL AND t2.TRN2MdateofReport IS NULL THEN 'Report not Released'
+            WHEN t2.TRN2COMPLETIONDT IS NULL                                   THEN 'Pending from Lab End'
+            WHEN t2.TRN2MdateofReport IS NOT NULL                              THEN 'Report Delivered'
+        END AS Status,
+        NULLIF(LTRIM(RTRIM(U.USERID)),      '')                             AS AnalystUserId,
+        NULLIF(LTRIM(RTRIM(U.USERLOGINID)), '')                             AS AnalystLoginId,
+        NULLIF(LTRIM(RTRIM(U.USERNAME)),    '')                             AS AnalystName
     FROM trn105 t1
     INNER JOIN trn205 t2 ON t1.TRN1REFNO   = t2.TRN2REFNO
     INNER JOIN OHEADMST p ON t2.TRN2HEADER = p.headcd
     INNER JOIN OCODEMST L ON t2.TRN2DEPARTCD = L.CODECD AND L.CODETYPE = 'DM'
-    WHERE 
+    OUTER APPLY (
+        SELECT TOP 1 uf.USERID, uf.USERLOGINID, uf.USERNAME
+        FROM dbo.USERFILE uf
+        WHERE uf.USERID = t2.TRN2_ANALYSIST_NAME
+    ) U
+    WHERE
         t1.TRN1PLANTCD = 'P001'
         AND t1.TRN1DATE BETWEEN '2025-04-01' AND '2028-03-31'
         AND t1.TRN1REFNO = @RegNo
@@ -68,26 +76,6 @@ namespace RawDataWorkSheet.Repositories
                     request.Lab
                 }, commandTimeout: 60);
             }
-}
-
-        //public async Task<IEnumerable<Columns>> GetColumnsAsync()
-        //{
-
-        //    var query = @"
-        //        select
-        //            ColumnId as Id,
-        //            ColumnName as Name
-        //        from COLUMNMASTER
-        //    ";
-
-        //    using (var connection = new SqlConnection(_connectionString))
-        //    {
-
-        //        int? commandTimeout = 60;
-
-
-        //        return await connection.QueryAsync<Columns>(query, commandTimeout: commandTimeout);
-        //    }
-        //}
+        }
     }
 }

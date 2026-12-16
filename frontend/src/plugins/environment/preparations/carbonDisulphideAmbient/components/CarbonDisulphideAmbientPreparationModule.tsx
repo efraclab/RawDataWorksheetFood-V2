@@ -269,7 +269,7 @@ const CarbonDisulphideAmbientPreparationModule = forwardRef<PreparationModuleHan
               />
             </div>
 
-            {completed && (
+            {(
               <CarbonDisulphideAmbientCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

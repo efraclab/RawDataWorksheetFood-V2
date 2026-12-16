@@ -269,7 +269,7 @@ const NO2StackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData,
               />
             </div>
 
-            {completed && (
+            {(
               <NO2StackCalculationSection
                 calculations={calculations}
                 samplePreparations={samplePreparations}

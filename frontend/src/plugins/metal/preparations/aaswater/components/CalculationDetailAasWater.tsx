@@ -5,7 +5,6 @@ import {
   ChevronUp,
   Trash2,
 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationAasWater } from "../models/CalculationAasWater";
 import type { SamplePreparationAasWater } from "../models/SamplePreparationAasWater";
 import { calculateAasWater } from "../calculation";
@@ -47,7 +46,7 @@ const CalculationDetailAasWater: React.FC<CalculationDetailAasWaterProps> = ({
       samplePreparations.find(
         (preparation) =>
           preparation.label === calculation.selectedSamplePreparationLabel,
-      ) ?? null,
+      ) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -79,18 +78,6 @@ const CalculationDetailAasWater: React.FC<CalculationDetailAasWaterProps> = ({
     });
   };
 
-  const handlePreparationChange = (value: string) => {
-    onUpdate({
-      ...calculation,
-      selectedSamplePreparationLabel: value || null,
-      v1: null,
-      v2: null,
-      instrumentConcentrationSample: "",
-      instrumentConcentrationBlank: "",
-      calculationResult: null,
-      calculationResultUnit: "mg/L",
-    });
-  };
 
   const errors = useMemo(() => {
     if (!selected) return ["Please select a Sample Preparation"];
@@ -242,23 +229,6 @@ const CalculationDetailAasWater: React.FC<CalculationDetailAasWaterProps> = ({
       {expanded && (
         <div className="bg-gradient-to-b from-white via-white to-slate-50">
           <div className="space-y-6 p-6">
-            <div className="rounded-lg border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 to-slate-50 p-4">
-              <label className="mb-2 block text-sm font-bold text-slate-700">
-                Select Sample Preparation
-              </label>
-
-              <CustomDropdown
-                options={samplePreparations.map((preparation) => ({
-                  value: preparation.label,
-                  label: preparation.label,
-                }))}
-                value={calculation.selectedSamplePreparationLabel ?? ""}
-                onChange={handlePreparationChange}
-                placeholder="Select sample preparation..."
-                colorScheme="emerald"
-                disabled={isLocked}
-              />
-            </div>
 
             {selected && errors.length > 0 && (
               <div className="rounded-lg border-b-2 border-red-200 bg-red-50 px-5 py-4">

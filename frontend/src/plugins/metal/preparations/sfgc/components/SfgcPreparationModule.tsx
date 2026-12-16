@@ -695,7 +695,7 @@ const SfgcPreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <SfgcCalculationSection
               calculations={calculations}
               samplePreparations={samplePreparations}

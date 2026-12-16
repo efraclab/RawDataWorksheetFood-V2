@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Calculator, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { PlateCountConfig } from "../config";
 import type {
   CalculationPlateCount,
@@ -37,7 +36,7 @@ const CalculationDetailPlateCount = ({
     () =>
       samplePreparations.find(
         (p) => p.label === calculation.selectedSamplePreparationLabel,
-      ) ?? null,
+      ) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -146,29 +145,6 @@ const CalculationDetailPlateCount = ({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">
-              Select Sample Preparation
-            </label>
-            <CustomDropdown
-              options={samplePreparations.map((p) => ({
-                value: p.label,
-                label: p.label,
-              }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(x) =>
-                onUpdate({
-                  ...calculation,
-                  selectedSamplePreparationLabel: x || null,
-                  totalColonies: null,
-                  resultBreakdown: "",
-                  calculationResult: null,
-                })
-              }
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
 
           {selected && (
             <>

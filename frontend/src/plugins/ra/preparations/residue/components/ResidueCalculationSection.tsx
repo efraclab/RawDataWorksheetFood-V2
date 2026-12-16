@@ -1,6 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Calculator, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { ResidueConfig } from "../config";
 import type {
   CalculationResidue,
@@ -51,9 +50,19 @@ const CalculationDetailResidue = ({
     () =>
       samplePreparations.find(
         (p) => p.label === calculation.selectedSamplePreparationLabel,
-      ) ?? null,
+      ) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
+
+  // Copy the dilution factor typed in the preparation, once, when this
+  // calculation does not have one of its own yet.
+  useEffect(() => {
+    if (isLocked || !selected) return;
+    if (text(calculation.dilutionFactor).trim() !== "") return;
+    const df = getPreparationDilutionFactor(selected);
+    if (df === "") return;
+    onUpdate(clearResults({ ...calculation, dilutionFactor: df }));
+  }, [selected, isLocked, calculation, onUpdate]);
 
   const errors: string[] = [];
   if (!isPositiveNumber(calculation.dilutionFactor))
@@ -117,27 +126,12 @@ const CalculationDetailResidue = ({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">Select Sample Preparation</label>
-            <CustomDropdown
-              options={samplePreparations.map((p) => ({ value: p.label, label: p.label }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(x) => {
-                const prep = samplePreparations.find((p) => p.label === x) ?? null;
-                const df = getPreparationDilutionFactor(prep);
-                onUpdate(
-                  clearResults({
-                    ...calculation,
-                    selectedSamplePreparationLabel: x || null,
-                    // Take the dilution factor typed in the preparation, if any.
-                    dilutionFactor: df !== "" ? df : calculation.dilutionFactor,
-                  }),
-                );
-              }}
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
+
+          {!selected && (
+            <div className="rounded-lg border-2 border-emerald-300 bg-emerald-50 p-3 text-center text-xs font-medium text-emerald-800">
+              Add a Sample Preparation first to enable calculation
+            </div>
+          )}
 
           {selected && (
             <>

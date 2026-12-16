@@ -613,7 +613,7 @@ const ResiduePreparationModule = forwardRef<
             />
           </div>
 
-          {completed && (
+          {(
             <ResidueCalculationSection
               config={config}
               calculations={calculations}

@@ -242,7 +242,7 @@ export function createSimpleEnvironmentModule(
                   onUnlock={() => setShowUnlock(true)}
                 />
               </div>
-              {completed && (
+              {(
                 <SimpleEnvironmentCalculationSection
                   config={config}
                   calculations={calculations}

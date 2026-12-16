@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { Calculator, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationAnofer } from "../models/CalculationAnofer";
 import type { SamplePreparationAnofer } from "../models/SamplePreparationAnofer";
 import { calculateAnofer } from "../calculation";
@@ -34,7 +33,7 @@ const CalculationDetailAnofer: React.FC<CalculationDetailAnoferProps> = ({
   const [expanded, setExpanded] = useState(true);
 
   const selected = useMemo(
-    () => samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ?? null,
+    () => samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -101,13 +100,6 @@ const CalculationDetailAnofer: React.FC<CalculationDetailAnoferProps> = ({
     });
   };
 
-  const handlePreparationChange = (value: string) =>
-    onUpdate({
-      ...calculation,
-      selectedSamplePreparationLabel: value || null,
-      calculationResult: null,
-      calculationResultUnit: "% of L.C.",
-    });
 
   const performCalculation = () => {
     if (isLocked || errors.length || !selected) return;
@@ -190,17 +182,6 @@ const CalculationDetailAnofer: React.FC<CalculationDetailAnoferProps> = ({
       </div>
 
       {expanded && <div className="space-y-6 bg-gradient-to-b from-white via-white to-slate-50 p-6">
-        <div className="rounded-lg border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 to-slate-50 p-4">
-          <label className="mb-2 block text-sm font-bold text-slate-700">Select Sample Preparation</label>
-          <CustomDropdown
-            options={samplePreparations.map((p) => ({ value: p.label, label: p.label }))}
-            value={calculation.selectedSamplePreparationLabel ?? ""}
-            onChange={handlePreparationChange}
-            placeholder="Select sample preparation..."
-            colorScheme="emerald"
-            disabled={isLocked}
-          />
-        </div>
 
         {selected && errors.length > 0 && <div className="rounded-lg border-2 border-red-200 bg-red-50 px-5 py-4">
           <h4 className="mb-2 text-sm font-bold text-red-800">Validation Error</h4>

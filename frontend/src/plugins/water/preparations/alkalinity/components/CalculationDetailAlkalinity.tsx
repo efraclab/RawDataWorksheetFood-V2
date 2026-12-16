@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { CalculationAlkalinity } from "../models/CalculationAlkalinity";
 import type { SamplePreparationAlkalinity } from "../models/SamplePreparationAlkalinity";
 import { calculateAlkalinity } from "../calculation";
@@ -62,10 +61,6 @@ export default function CalculationDetailAlkalinity({ calculation, samplePrepara
       </div>
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">Select Sample Preparation</label>
-            <CustomDropdown options={samplePreparations.map((item) => ({ value: item.label, label: item.label }))} value={calculation.selectedSamplePreparationLabel ?? ""} onChange={(value) => onUpdate({ ...calculation, selectedSamplePreparationLabel: value || null, calculationResult: null })} colorScheme="emerald" disabled={isLocked} />
-          </div>
           {selected && (
             <>
               <div className="space-y-2 rounded-lg border border-emerald-200 bg-slate-50 p-4 text-center font-mono text-xs leading-6">

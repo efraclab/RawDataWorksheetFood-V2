@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Calculator, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import CustomDropdown from "../../../../../shared/CustomDropdown";
 import type { GasTestConfig } from "../config";
 import type { CalculationGas, SamplePreparationGas } from "../models";
 import { FORMULAS, calculateGas, getRawFields, getRawValues, summarizeValues } from "../factory";
@@ -28,8 +27,7 @@ const CalculationDetailGas = ({
 
   const selected = useMemo(
     () =>
-      samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ??
-      null,
+      samplePreparations.find((p) => p.label === calculation.selectedSamplePreparationLabel) ?? samplePreparations[0] ?? null,
     [samplePreparations, calculation.selectedSamplePreparationLabel],
   );
 
@@ -67,23 +65,6 @@ const CalculationDetailGas = ({
 
       {expanded && (
         <div className="space-y-5 p-6">
-          <div className="rounded-lg border border-emerald-200 p-4">
-            <label className="mb-2 block text-sm font-bold">Select Sample Preparation</label>
-            <CustomDropdown
-              options={samplePreparations.map((p) => ({ value: p.label, label: p.label }))}
-              value={calculation.selectedSamplePreparationLabel ?? ""}
-              onChange={(x) =>
-                onUpdate({
-                  ...calculation,
-                  selectedSamplePreparationLabel: x || null,
-                  resultBreakdown: "",
-                  calculationResult: null,
-                })
-              }
-              colorScheme="emerald"
-              disabled={isLocked}
-            />
-          </div>
 
           {selected && (
             <>
