@@ -6,11 +6,39 @@ import { waterPreparationModuleRegistry } from "./water/preparation-engine/water
 import { microPreparationModuleRegistry } from "./micro/preparation-engine/microPreparationModuleRegistry";
 import { raPreparationModuleRegistry } from "./ra/preparation-engine/raPreparationModuleRegistry";
 import { gasPreparationModuleRegistry } from "./gas/preparation-engine/gasPreparationModuleRegistry";
+import { blankPreparationDefinition } from "../core/preparation-engine/components/BlankPreparationModule";
+
+// "Blank Preparation" is offered in every lab. The combined list is cached per
+// lab registry so the array identity stays stable between renders.
+const withBlankCache = new WeakMap<
+  readonly PreparationModuleDefinition[],
+  readonly PreparationModuleDefinition[]
+>();
+
+export function withBlankPreparation(
+  registry: readonly PreparationModuleDefinition[],
+): readonly PreparationModuleDefinition[] {
+  if (registry.some((definition) => definition.id === blankPreparationDefinition.id)) {
+    return registry;
+  }
+  let combined = withBlankCache.get(registry);
+  if (!combined) {
+    combined = [blankPreparationDefinition, ...registry];
+    withBlankCache.set(registry, combined);
+  }
+  return combined;
+}
 
 const normalizeLab = (value: unknown): string =>
   String(value ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
 
 export function getPreparationModuleRegistry(
+  laboratory: unknown,
+): readonly PreparationModuleDefinition[] {
+  return withBlankPreparation(getLabRegistry(laboratory));
+}
+
+function getLabRegistry(
   laboratory: unknown,
 ): readonly PreparationModuleDefinition[] {
   const normalized = normalizeLab(laboratory);

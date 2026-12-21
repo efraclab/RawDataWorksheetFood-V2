@@ -9,6 +9,8 @@ interface Props {
     groups: readonly PreparationModuleDefinition[];
     activeGroups: string[];
     onSelect: (groupId: string) => void;
+    /** When provided, a "Blank Preparation" entry is shown at the top of the list. */
+    onSelectBlank?: () => void;
 }
 
 const PreparationDropdown: React.FC<Props> = ({
@@ -16,6 +18,7 @@ const PreparationDropdown: React.FC<Props> = ({
     groups,
     activeGroups,
     onSelect,
+    onSelectBlank,
 }) => {
     return (
         <AnimatePresence>
@@ -40,6 +43,18 @@ const PreparationDropdown: React.FC<Props> = ({
                         overflow-y-auto
                     "
                 >
+                    {onSelectBlank && (
+                        <button
+                            type="button"
+                            onClick={onSelectBlank}
+                            className="w-full text-left px-3 py-3 bg-emerald-50/60 hover:bg-emerald-100 border-b border-emerald-200 transition-colors text-sm"
+                        >
+                            <span className="font-semibold text-emerald-800">
+                                Blank Preparation
+                            </span>
+                        </button>
+                    )}
+
                     {groups.map((group) => {
                         const isActive = activeGroups.includes(group.id);
 

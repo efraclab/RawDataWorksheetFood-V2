@@ -21,4 +21,10 @@ export interface PreparationModuleDefinition {
 
   /** Existing backend calculation type represented by this module. */
   readonly calculationType?: string;
+
+  /**
+   * ERP group codes (TRN205.TRN2GROUPCD) handled by this module. When a
+   * parameter belongs to one of these groups the module opens automatically.
+   */
+  readonly groupCodes?: readonly string[];
 }

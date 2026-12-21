@@ -81,6 +81,10 @@ const HexavalentChromiumPreparationModule = forwardRef<PreparationModuleHandle<M
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationHexavalentChromium(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationHexavalentChromium(items.length)]);
       notify("HexavalentChromium sample preparation added.");
     };

@@ -113,6 +113,10 @@ const GenericFoodPreparationModule = forwardRef<
 
   const addPreparation = () => {
     if (preparationLocked) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [config.createCalculation(0)]));
+    }
     setSamplePreparations((current) => [
       ...current,
       config.createSamplePreparation(current.length),

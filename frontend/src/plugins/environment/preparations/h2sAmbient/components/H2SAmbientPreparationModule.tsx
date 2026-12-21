@@ -94,6 +94,10 @@ const H2SAmbientPreparationModule = forwardRef<PreparationModuleHandle<ModuleDat
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationH2SAmbient(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationH2SAmbient(items.length)]);
       notify("H2S Ambient sample preparation added.");
     };

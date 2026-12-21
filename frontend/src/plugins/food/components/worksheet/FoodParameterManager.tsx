@@ -46,6 +46,15 @@ interface Props {
      * Current user role.
      */
     role?: string | null;
+
+    /**
+     * Checkbox delete (all labs).
+     *
+     * true (default): every deletable parameter card has a checkbox, and ONE
+     * bin button in the header deletes all the ticked parameters.
+     * false: the old behaviour, one bin icon on every parameter card.
+     */
+    bulkDelete?: boolean;
 }
 
 /**
@@ -134,9 +143,33 @@ const FoodParameterManager: React.FC<Props> = ({
     onDeleteParameter,
     renderExpandedContent,
     worksheetStatus,
-    role
+    role,
+    bulkDelete = true
 }) => {
     const [showDropdown, setShowDropdown] = useState(false);
+
+    // Checkbox delete (bulkDelete mode)
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(
+        () => new Set()
+    );
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+    // Forget ticked parameters that no longer exist.
+    React.useEffect(() => {
+        setSelectedIds(previous => {
+            const alive = new Set(addedParameters.map(item => item.id));
+            const next = new Set(
+                Array.from(previous).filter(id => alive.has(id))
+            );
+            return next.size === previous.size ? previous : next;
+        });
+    }, [addedParameters]);
+
+    React.useEffect(() => {
+        if (selectedIds.size === 0) {
+            setConfirmingDelete(false);
+        }
+    }, [selectedIds]);
 
     React.useEffect(() => {
         if (availableParameters.length === 0) {
@@ -174,6 +207,48 @@ const FoodParameterManager: React.FC<Props> = ({
             role === "" ||
             role === "Reviewer"
         );
+
+    // ---- Checkbox delete helpers --------------------------------
+    const isReviewerRole = role === "Reviewer" || role === "reviewer";
+
+    // Only unlocked parameters can be deleted (same rule as the bin icon).
+    const deletableParameters = addedParameters.filter(
+        item => !isParameterLockedStatus(item.status)
+    );
+
+    const selectedParameters = deletableParameters.filter(item =>
+        selectedIds.has(item.id)
+    );
+
+    const allSelected =
+        deletableParameters.length > 0 &&
+        selectedParameters.length === deletableParameters.length;
+
+    const toggleSelected = (id: number) => {
+        setSelectedIds(previous => {
+            const next = new Set(previous);
+            if (next.has(id)) {
+                next.delete(id);
+            } else {
+                next.add(id);
+            }
+            return next;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        setSelectedIds(
+            allSelected
+                ? new Set()
+                : new Set(deletableParameters.map(item => item.id))
+        );
+    };
+
+    const deleteSelected = () => {
+        selectedParameters.forEach(item => onDeleteParameter(item));
+        setSelectedIds(new Set());
+        setConfirmingDelete(false);
+    };
 
     return (
         <div
@@ -262,7 +337,47 @@ const FoodParameterManager: React.FC<Props> = ({
                     ADD PARAMETER
                 ======================================================== */}
 
-                <div className="relative">
+                <div className="relative flex items-center gap-3">
+                    {/* ====================================================
+                        BIN BUTTON (checkbox delete mode)
+                    ==================================================== */}
+
+                    {bulkDelete && isReviewerRole && (
+                        <button
+                            type="button"
+                            disabled={selectedParameters.length === 0}
+                            onClick={() => setConfirmingDelete(true)}
+                            title={
+                                selectedParameters.length === 0
+                                    ? "Tick parameters to delete"
+                                    : `Delete ${selectedParameters.length} selected parameter(s)`
+                            }
+                            className={`
+                                inline-flex
+                                items-center
+                                gap-2
+                                rounded-lg
+                                px-4
+                                py-2.5
+                                font-semibold
+                                shadow-md
+                                border
+                                transition-all
+                                duration-200
+                                ${
+                                    selectedParameters.length === 0
+                                        ? "bg-emerald-700 text-emerald-300 border-emerald-600 cursor-not-allowed"
+                                        : "bg-red-600 hover:bg-red-700 text-white border-red-500"
+                                }
+                            `}
+                        >
+                            <CgTrash className="w-5 h-5" />
+                            {selectedParameters.length > 0 && (
+                                <span>{selectedParameters.length}</span>
+                            )}
+                        </button>
+                    )}
+
                     <button
                         type="button"
                         disabled={!canAddParameter}
@@ -445,6 +560,69 @@ const FoodParameterManager: React.FC<Props> = ({
                         space-y-3
                     "
                 >
+                    {/* ====================================================
+                        SELECT ALL + CONFIRM (checkbox delete mode)
+                    ==================================================== */}
+
+                    {bulkDelete &&
+                        isReviewerRole &&
+                        deletableParameters.length > 0 && (
+                            <div
+                                className="
+                                    flex
+                                    items-center
+                                    justify-between
+                                    rounded-lg
+                                    bg-emerald-800/60
+                                    border
+                                    border-emerald-600
+                                    px-4
+                                    py-2
+                                    text-sm
+                                    text-emerald-100
+                                "
+                            >
+                                <label className="flex items-center gap-2 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={allSelected}
+                                        onChange={toggleSelectAll}
+                                        className="h-4 w-4 accent-emerald-400 cursor-pointer"
+                                    />
+                                    Select all ({deletableParameters.length})
+                                </label>
+
+                                {confirmingDelete ? (
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold text-white">
+                                            Delete {selectedParameters.length}{" "}
+                                            selected parameter(s)?
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            onClick={deleteSelected}
+                                            className="rounded-md bg-red-600 hover:bg-red-700 px-3 py-1 text-xs font-bold text-white"
+                                        >
+                                            Yes, delete
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmingDelete(false)}
+                                            className="rounded-md bg-white/20 hover:bg-white/30 px-3 py-1 text-xs font-bold text-white"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <span>
+                                        {selectedParameters.length} selected
+                                    </span>
+                                )}
+                            </div>
+                        )}
+
                     {addedParameters.map(parameter => {
 
                         /**
@@ -957,7 +1135,29 @@ const FoodParameterManager: React.FC<Props> = ({
                                         parameter is newly CREATED.
                                     ================================================== */}
 
-                                    {(
+                                    {bulkDelete &&
+                                        isReviewerRole &&
+                                        !parameterLocked && (
+                                            <label
+                                                className="mx-2 flex items-center cursor-pointer"
+                                                title="Tick to delete this parameter"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedIds.has(
+                                                        parameter.id
+                                                    )}
+                                                    onChange={() =>
+                                                        toggleSelected(
+                                                            parameter.id
+                                                        )
+                                                    }
+                                                    className="h-5 w-5 accent-red-500 cursor-pointer"
+                                                />
+                                            </label>
+                                        )}
+
+                                    {!bulkDelete && (
                                         role === "Reviewer" ||
                                         role === "reviewer"
                                     ) &&

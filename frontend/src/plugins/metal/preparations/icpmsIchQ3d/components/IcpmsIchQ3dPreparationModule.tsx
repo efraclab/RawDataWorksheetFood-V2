@@ -289,6 +289,10 @@ const IcpmsIchQ3dPreparationModule = forwardRef<
 
   const addPreparation = () => {
     if (preparationDataLocked) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [createCalculationIcpmsIchQ3d(0)]));
+    }
 
     setSamplePreparations((current) => [
       ...current,

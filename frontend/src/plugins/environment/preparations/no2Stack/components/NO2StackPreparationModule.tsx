@@ -72,6 +72,10 @@ const NO2StackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData,
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationNO2Stack(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationNO2Stack(items.length)]);
       notify("NO₂ Stack sample preparation added.");
     };

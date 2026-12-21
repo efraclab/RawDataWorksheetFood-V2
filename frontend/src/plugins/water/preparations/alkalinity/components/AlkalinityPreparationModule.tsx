@@ -92,6 +92,10 @@ const AlkalinityPreparationModule = forwardRef<PreparationModuleHandle<ModuleDat
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationAlkalinity(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationAlkalinity(items.length)]);
       notify("Alkalinity sample preparation added.");
     };

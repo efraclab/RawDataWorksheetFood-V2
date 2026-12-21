@@ -94,6 +94,10 @@ const NO2AmbientPreparationModule = forwardRef<PreparationModuleHandle<ModuleDat
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationNO2Ambient(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationNO2Ambient(items.length)]);
       notify("NO2 Ambient sample preparation added.");
     };

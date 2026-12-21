@@ -281,6 +281,10 @@ const AasWaterPreparationModule = forwardRef<
 
   const addPreparation = () => {
     if (preparationDataLocked) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [createCalculationAasWater(0)]));
+    }
 
     setSamplePreparations((current) => [
       ...current,

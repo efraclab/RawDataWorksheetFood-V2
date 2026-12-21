@@ -114,7 +114,7 @@ const LodPreparationModule = forwardRef<PreparationModuleHandle<LodModuleDraft, 
   const [toast, setToast] = useState<{ visible: boolean; message: string; type: "success" | "error" | "info" }>({ visible: false, message: "", type: "success" });
   const notify = (message: string, type: "success" | "error" | "info" = "success") => setToast({ visible: true, message, type });
 
-  const addPreparation = () => { if (preparationDataLocked) return; setSamplePreparations(p => [...p, createDefaultPreparation(p.length + 1)]); notify("LOD sample preparation added."); };
+  const addPreparation = () => { if (preparationDataLocked) return; if (canEditCalculations && samplePreparations.length === 0) setCalculations(c => (c.length ? c : [createCalculation(0)])); setSamplePreparations(p => [...p, createDefaultPreparation(p.length + 1)]); notify("LOD sample preparation added."); };
   const removePreparation = (index: number) => { if (preparationDataLocked) return; setSamplePreparations(p => p.filter((_, i) => i !== index).map((x, i) => ({ ...x, id: i + 1, label: `Sample Preparation ${i + 1}` }))); setCalculations(c => c.map(x => x.selectedSamplePreparationLabel === `Sample Preparation ${index + 1}` ? { ...x, selectedSamplePreparationLabel: null, calculationResult: null } : x)); };
   const updateStep = (pi: number, si: number, field: keyof SamplePreparationLodStep, value: string) => { if (preparationDataLocked) return; setSamplePreparations(p => p.map((prep, i) => i !== pi ? prep : { ...prep, steps: prep.steps.map((step, j) => j !== si ? step : { ...step, [field]: value }) })); setCalculations(c => c.map(x => ({ ...x, calculationResult: null, calculationResultUnit: null }))); };
   const addFiles = async (selected: File[]) => {

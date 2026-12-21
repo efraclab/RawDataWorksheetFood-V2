@@ -67,6 +67,12 @@ export interface PreparationEngineProps {
 
     /** Worksheet/parameter data used to restore module state. */
     worksheet?: unknown;
+
+    /** When provided, "Blank Preparation" is offered in the Add Preparation list. */
+    onSelectBlank?: () => void;
+
+    /** Group opened automatically for a parameter that has no saved preparation data. */
+    defaultGroupId?: string;
 }
 
 const PreparationEngine = forwardRef<
@@ -86,6 +92,8 @@ const PreparationEngine = forwardRef<
             onLockPreparation,
             onUnlockPreparation,
             worksheet,
+            onSelectBlank,
+            defaultGroupId,
         },
         ref
     ) => {
@@ -155,8 +163,16 @@ const PreparationEngine = forwardRef<
                 autoRestoredRef.current = true;
                 setActiveGroups(matches);
                 setExpandedGroups(matches);
+            } else if (
+                defaultGroupId &&
+                registry.some((definition) => definition.id === defaultGroupId)
+            ) {
+                // Nothing saved yet: open the parameter's own group.
+                autoRestoredRef.current = true;
+                setActiveGroups([defaultGroupId]);
+                setExpandedGroups([defaultGroupId]);
             }
-        }, [worksheet, activeGroups.length, registry]);
+        }, [worksheet, activeGroups.length, registry, defaultGroupId]);
 
         const [showMenu, setShowMenu] =
             useState(false);
@@ -530,6 +546,14 @@ const PreparationEngine = forwardRef<
                         <PreparationDropdown
                             open={showMenu}
                             groups={registry}
+                            onSelectBlank={
+                                onSelectBlank
+                                    ? () => {
+                                        onSelectBlank();
+                                        setShowMenu(false);
+                                    }
+                                    : undefined
+                            }
                             activeGroups={activeGroups}
                             onSelect={(groupId) => {
                                 addPreparation(groupId);

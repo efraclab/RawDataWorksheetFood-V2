@@ -81,6 +81,10 @@ const CyanidePreparationModule = forwardRef<PreparationModuleHandle<ModuleData, 
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationCyanide(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationCyanide(items.length)]);
       notify("Cyanide sample preparation added.");
     };

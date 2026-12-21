@@ -94,6 +94,10 @@ const PM25PreparationModule = forwardRef<PreparationModuleHandle<ModuleData, unk
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationPM25(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationPM25(items.length)]);
       notify("PM25 sample preparation added.");
     };

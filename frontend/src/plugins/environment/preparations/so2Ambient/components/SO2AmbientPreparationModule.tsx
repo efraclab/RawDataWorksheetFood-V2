@@ -94,6 +94,10 @@ const SO2AmbientPreparationModule = forwardRef<PreparationModuleHandle<ModuleDat
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationSO2Ambient(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationSO2Ambient(items.length)]);
       notify("SO2 Ambient sample preparation added.");
     };

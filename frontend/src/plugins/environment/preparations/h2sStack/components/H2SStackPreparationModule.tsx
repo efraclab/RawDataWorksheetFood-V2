@@ -72,6 +72,10 @@ const H2SStackPreparationModule = forwardRef<PreparationModuleHandle<ModuleData,
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationH2SStack(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationH2SStack(items.length)]);
       notify("H₂S in Stack sample preparation added.");
     };

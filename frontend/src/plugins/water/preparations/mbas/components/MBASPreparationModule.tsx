@@ -81,6 +81,10 @@ const MBASPreparationModule = forwardRef<PreparationModuleHandle<ModuleData, unk
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationMBAS(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationMBAS(items.length)]);
       notify("MBAS sample preparation added.");
     };

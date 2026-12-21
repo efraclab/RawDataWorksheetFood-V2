@@ -92,6 +92,10 @@ const TDSPreparationModule = forwardRef<PreparationModuleHandle<ModuleData, unkn
 
     const addPreparation = () => {
       if (locked || samplePreparations.length >= 10) return;
+    // auto-first-calculation: first preparation also opens the first calculation card
+    if (canEditCalculations && samplePreparations.length === 0) {
+      setCalculations((current) => (current.length ? current : [{ ...createCalculationTDS(0), selectedSamplePreparationLabel: "Sample Preparation 1" }]));
+    }
       setSamplePreparations((items) => [...items, createSamplePreparationTDS(items.length)]);
       notify("TDS sample preparation added.");
     };
