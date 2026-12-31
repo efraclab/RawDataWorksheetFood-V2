@@ -1,5 +1,7 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { BiTestTube } from "react-icons/bi";
+import { getRaWorksheetKey } from "./raWorksheetKey";
+import { RA_CONC_UNIT, RA_WEIGHT_UNIT } from "./raUnits";
 import type { PreparationModuleHandle } from "../../../../core/preparation/ui/PreparationModuleHandle";
 import type { PreparationModuleDefinition } from "../../../../core/preparation/ui/PreparationModuleDefinition";
 
@@ -57,21 +59,30 @@ export interface RaGroupModuleProps {
 const SW_MIN = 4.9802;
 const SW_MAX = 5.0223;
 
-// Stable "random" default per parameter, so it does not change on every re-open.
-const defaultSampleWeight = (seed: number): string => {
-  const x = Math.sin((seed || 1) * 12.9898) * 43758.5453;
-  const r = x - Math.floor(x);
+// One automatic Sample Weight per WORKSHEET (not per parameter): the value is
+// derived from the worksheet id, so every parameter of that worksheet gets the
+// same number and a different worksheet gets a different number. The same
+// worksheet always gives the same number, so it survives reloads.
+const defaultSampleWeight = (seed: string): string => {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  const r = ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   return (SW_MIN + r * (SW_MAX - SW_MIN)).toFixed(4);
 };
 
-const createCalculation = (seed: number): RaCalculation => ({
+const createCalculation = (seed: string): RaCalculation => ({
   id: Date.now(),
   label: "Calculation 1",
   sampleWeight: defaultSampleWeight(seed),
   instrumentConc: "0.000",
   spikeConc: "10.0",
   calculationResult: null,
-  calculationResultUnit: "%",
+  calculationResultUnit: RA_CONC_UNIT,
 });
 
 const toNumber = (value: string): number | null => {
@@ -112,7 +123,7 @@ const fromData = (data: Record<string, unknown>, fallback: RaCalculation): RaCal
   spikeConc: data.spikeConc != null ? String(data.spikeConc) : fallback.spikeConc,
   calculationResult: data.calculationResult != null ? String(data.calculationResult) : null,
   calculationResultUnit:
-    data.calculationResultUnit != null ? String(data.calculationResultUnit) : "%",
+    data.calculationResultUnit != null ? String(data.calculationResultUnit) : RA_CONC_UNIT,
 });
 
 const inputClass =
@@ -123,7 +134,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
     (props, ref) => {
       const { parameterId, isLocked, canEditCalculations = false } = props;
 
-      const [calc, setCalc] = useState<RaCalculation>(() => createCalculation(parameterId));
+      const [calc, setCalc] = useState<RaCalculation>(() => createCalculation(getRaWorksheetKey() || String(parameterId)));
       const locked = isLocked || !canEditCalculations;
 
       const result = compute(calc);
@@ -139,7 +150,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
           getDraft: (): RaDraft => ({
             samplePreparations: [],
             files: [],
-            calculations: [{ ...calc, calculationResult: result, calculationResultUnit: "%" }],
+            calculations: [{ ...calc, calculationResult: result, calculationResultUnit: RA_CONC_UNIT }],
             completed: false,
             completedAt: null,
           }),
@@ -181,7 +192,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Sample Weight
+                  Sample Weight <span className="normal-case">({RA_WEIGHT_UNIT})</span>
                 </label>
                 <input
                   type="text"
@@ -194,7 +205,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Instrument Concentration
+                  Instrument Concentration <span className="normal-case">({RA_CONC_UNIT})</span>
                 </label>
                 <input
                   type="text"
@@ -207,7 +218,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Spike Concentration
+                  Spike Concentration <span className="normal-case">({RA_CONC_UNIT})</span>
                 </label>
                 <input
                   type="text"
@@ -227,7 +238,7 @@ export function createRaGroupModule(config: RaGroupConfig) {
             <div className="mt-4 rounded-lg border-2 border-emerald-300 px-4 py-3">
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Result</div>
               <div className="text-xl font-bold text-emerald-900">
-                {result !== null ? `${result} %` : "—"}
+                {result !== null ? `${result} ${RA_CONC_UNIT}` : "—"}
               </div>
             </div>
           </div>

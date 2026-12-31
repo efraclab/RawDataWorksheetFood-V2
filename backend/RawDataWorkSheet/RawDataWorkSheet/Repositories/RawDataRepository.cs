@@ -53,7 +53,7 @@ namespace RawDataWorkSheet.Repositories
         t1.TRN1PLANTCD = 'P001'
         AND t1.TRN1DATE BETWEEN '2025-04-01' AND '2028-03-31'
         AND t1.TRN1REFNO = @RegNo
-        AND t2.TRN2REFNO like '%EFRAC/FDS/%'
+        AND t2.TRN2REFNO NOT LIKE '%EFRAC/DRG/%'
         AND (
             @Lab LIKE '%Quality Assurance%'
             OR EXISTS (

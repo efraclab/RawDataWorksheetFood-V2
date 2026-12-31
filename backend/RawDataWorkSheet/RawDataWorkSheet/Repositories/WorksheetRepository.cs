@@ -257,15 +257,14 @@ namespace RawDataWorkSheet.Repositories
                 if (worksheetId == null)
                     throw new InvalidOperationException($"Parameter with id {parameterId} not found");
 
+                // This endpoint is used for workflow/status changes only (start / complete
+                // analysis, approve, request revision, lock / unlock preparation).
+                // It must update the parameter row ONLY. The screen sends a copy of the
+                // parameter taken when the page loaded, so syncing the child tables
+                // (preparations, calculations, files, instruments ...) here would delete
+                // whatever the analyst saved after that. Child data is saved by
+                // UpdateWorksheetAsync (Save Draft).
                 await UpdateParameter(connection, transaction, parameterId, worksheetId, request);
-                await UpsertInstruments(connection, transaction, parameterId, request.Instruments);
-                await UpsertChemicals(connection, transaction, parameterId, request.Chemicals);
-                await UpsertStandards(connection, transaction, parameterId, request.Standards, isInternalStandard: false);
-                await UpsertStandards(connection, transaction, parameterId, request.InternalStandards, isInternalStandard: true);
-                await UpsertMedia(connection, transaction, parameterId, request.Media);
-                var prepLabelToId = await UpsertPreparations(connection, transaction, parameterId, request.Preparations);
-                await UpsertCalculations(connection, transaction, parameterId, request.Calculations);
-                await UpsertFiles(connection, transaction, parameterId, request.Files, worksheetId, prepLabelToId);
 
                 transaction.Commit();
             }

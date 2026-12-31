@@ -1,4 +1,4 @@
-﻿namespace RawDataWorkSheet.Models
+namespace RawDataWorkSheet.Models
 {
     public class SampleDetails
     {
@@ -8,6 +8,7 @@
         public string Lab { get; set; }
         public string Parameter { get; set; }
         public string ParaCode { get; set; }
+        public string? GroupCode { get; set; }
         public string MethodName { get; set; }
         public string MethodCode { get; set; }
         public string RegistrationDate { get; set; }

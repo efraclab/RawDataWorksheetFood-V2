@@ -5,6 +5,7 @@ export interface SampleData {
     lab: string;
     parameter: string;
     paraCode: string;
+    groupCode?: string | null;
     methodName: string;
     methodCode: string;
     registrationDate: string;

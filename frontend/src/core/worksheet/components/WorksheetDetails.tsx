@@ -46,6 +46,7 @@ import ApproveWorksheetDialog from "../../../plugins/food/components/dialogs/App
 import PreparationEngine, { type PreparationEngineHandle } from "../../preparation-engine/components/PreparationEngine";
 import type { PreparationModuleDefinition } from "../../preparation/ui/PreparationModuleDefinition";
 import { foodPreparationModuleRegistry } from "../../../plugins/food/preparation-engine/foodPreparationModuleRegistry";
+import { setRaWorksheetKey } from "../../../plugins/ra/preparations/group/raWorksheetKey";
 import FoodPrintReport from "../../../plugins/food/reporting/FoodPrintReport";
 
 interface WorksheetDetailsProps {
@@ -1029,6 +1030,9 @@ export default function WorksheetDetails({
       ? sample.worksheetId
       : worksheetId;
 
+  // RA lab: all parameters of this worksheet share one automatic Sample Weight.
+  setRaWorksheetKey(displayWorksheetId);
+
   const displayLab =
     typeof sample?.lab === "string"
       ? sample.lab
@@ -1085,6 +1089,8 @@ export default function WorksheetDetails({
       : addedParameters.find(
           (parameter) => parameter.id === expandedParameterId
         ) ?? null;
+
+  const preparationEngineWorksheet = useMemo(() => (selectedParameter ? { ...selectedParameter, preparationCompletedAt: null } : null), [selectedParameter]);
 
   const normalizeSectionStatus = (value: string | null | undefined) =>
     String(value ?? "")
@@ -2129,7 +2135,26 @@ export default function WorksheetDetails({
         employeeId: localStorage.getItem("EmployeeId") ?? "",
         role: localStorage.getItem("Role") ?? "",
       });
-      if (refreshed) setWorksheet(refreshed);
+      if (refreshed) {
+        setWorksheet(refreshed);
+        // Keep the page's copy of the saved child data in sync with the database.
+        // Without this, the screen re-reads the copy taken at page load and
+        // overwrites what was just saved (and the next Save Draft would send it back).
+        const freshById = new Map(((refreshed as any).parameters ?? []).map((p: any) => [p.id, p]));
+        setAddedParameters((current) =>
+          current.map((p: any) => {
+            const fresh: any = freshById.get(p.id);
+            return fresh
+              ? {
+                  ...p,
+                  preparations: fresh.preparations ?? p.preparations,
+                  calculations: fresh.calculations ?? p.calculations,
+                  files: fresh.files ?? p.files,
+                }
+              : p;
+          })
+        );
+      }
 
       setSaveSuccess(true);
       setDraftToast(`Draft saved successfully: ${displayWorksheetId}`);
@@ -3081,6 +3106,7 @@ export default function WorksheetDetails({
 
               <PreparationEngine
                 key={selectedParameter.id}
+                defaultGroupId={(() => { const code = String(availableParameters.find((p) => p.paraCode === selectedParameter.paraCode)?.groupCode ?? "").trim(); const byTest = activePreparationRegistry.find((d) => d.paraCodes?.includes(String(selectedParameter.paraCode ?? "").trim()))?.id; if (byTest) return byTest; return code ? activePreparationRegistry.find((d) => d.groupCodes?.includes(code))?.id : undefined; })()}
                 registry={activePreparationRegistry}
                 parameterId={selectedParameter.id}
                 parameterName={selectedParameter.parameterName}
@@ -3095,7 +3121,7 @@ export default function WorksheetDetails({
                 // (e.g. Acid Value) was completed. Each saved preparation record
                 // carries its own isPreparationCompleted / completedAt (see
                 // handleSaveDraft), so modules must use only those.
-                worksheet={{ ...selectedParameter, preparationCompletedAt: null }}
+                worksheet={preparationEngineWorksheet}
                 ref={preparationEngineRef}
                 // "Mark as Complete" inside a preparation module locks only that
                 // module (each module keeps its own `completed` state). It must NOT

@@ -191,6 +191,31 @@ const normalizeConfirm = (
   return out;
 };
 
+/**
+ * Enumeration (cfu) tests: the analyst must choose the result unit.
+ * Only tests configured as cfu/g get the selector. Tests with another unit
+ * (for example "cfu/10 gm") keep their fixed unit.
+ */
+export const RESULT_UNIT_OPTIONS = ["cfu/g", "cfu/ml"] as const;
+
+export const usesUnitSelection = (config: PlateCountConfig): boolean =>
+  /^cfu\/gm?$/i.test(String(config.resultUnit ?? "").trim());
+
+/** Older saved worksheets use "cfu/gm"; show it as "cfu/g". */
+export const normalizeResultUnit = (unit: unknown): string => {
+  const text = String(unit ?? "").trim();
+  return /^cfu\/gm?$/i.test(text) ? "cfu/g" : text;
+};
+
+/** The unit to print / save for a calculation. */
+export const getResultUnit = (
+  config: PlateCountConfig,
+  calculation: { calculationResultUnit?: string | null },
+): string =>
+  usesUnitSelection(config)
+    ? normalizeResultUnit(calculation.calculationResultUnit)
+    : config.resultUnit;
+
 export const PLATE_COUNT_FORMULA =
   "(Total no. of colonies × Dilution factor) / Replication factor";
 
@@ -290,7 +315,8 @@ export function createCalculationPlateCount(
     totalColonies: null,
     resultBreakdown: "",
     calculationResult: null,
-    calculationResultUnit: config.resultUnit,
+    // Enumeration tests start without a unit: the analyst must select one.
+    calculationResultUnit: usesUnitSelection(config) ? "" : config.resultUnit,
   };
 }
 
@@ -304,13 +330,17 @@ export function restoreCalculationPlateCount(
       ? (value as Partial<CalculationPlateCount>)
       : {};
 
-  return {
+  const restored: CalculationPlateCount = {
     ...createCalculationPlateCount(config, index),
     ...source,
     id: typeof source.id === "number" ? source.id : createId(index),
     label:
       typeof source.label === "string" ? source.label : `Calculation ${index + 1}`,
   };
+
+  return usesUnitSelection(config)
+    ? { ...restored, calculationResultUnit: normalizeResultUnit(restored.calculationResultUnit) }
+    : restored;
 }
 
 export function restoreSamplePreparationPlateCount(

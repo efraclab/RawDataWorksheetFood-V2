@@ -6,7 +6,13 @@ import type {
   SamplePreparationPlateCount,
 } from "../models";
 import { calculatePlateCount, calculatePlateCountGroups, sumCounts } from "../calculation";
-import { getCountGroups, getCountedReplicateNames } from "../factory";
+import {
+  RESULT_UNIT_OPTIONS,
+  getCountGroups,
+  getCountedReplicateNames,
+  getResultUnit,
+  usesUnitSelection,
+} from "../factory";
 
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
@@ -77,6 +83,14 @@ const CalculationDetailPlateCount = ({
   if (text(calculation.dilutionFactor).trim() === "" || !Number.isFinite(dilution) || dilution <= 0)
     errors.push("Dilution factor is required and must be greater than 0");
 
+  const needsUnit = usesUnitSelection(config);
+  const unit = getResultUnit(config, calculation);
+  if (needsUnit && !(RESULT_UNIT_OPTIONS as readonly string[]).includes(unit))
+    errors.push("Result unit is required: select cfu/g or cfu/ml");
+
+  const updateUnit = (value: string) =>
+    onUpdate({ ...calculation, calculationResultUnit: value, calculationResult: null, resultBreakdown: "" });
+
   const updateFactor = (
     field: "replicationFactor" | "dilutionFactor",
     value: string,
@@ -97,10 +111,10 @@ const CalculationDetailPlateCount = ({
         selectedSamplePreparationLabel: selected.label,
         totalColonies: g.total,
         resultBreakdown: g.success
-          ? g.groups.map((x) => `${x.label} Count: ${x.result} ${config.resultUnit}`).join("; ")
+          ? g.groups.map((x) => `${x.label} Count: ${x.result} ${unit}`).join("; ")
           : "",
         calculationResult: g.success ? g.result : `Error: ${g.error}`,
-        calculationResultUnit: config.resultUnit,
+        calculationResultUnit: unit,
       });
       return;
     }
@@ -116,7 +130,7 @@ const CalculationDetailPlateCount = ({
       selectedSamplePreparationLabel: selected.label,
       totalColonies: r.total,
       calculationResult: r.success ? r.result : `Error: ${r.error}`,
-      calculationResultUnit: config.resultUnit,
+      calculationResultUnit: unit,
     });
   };
 
@@ -167,7 +181,7 @@ const CalculationDetailPlateCount = ({
                     Counted from: {getCountedReplicateNames(config).join(", ")}
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className={`grid grid-cols-1 gap-3 ${needsUnit ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
                   <div>
                     <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                       Replication factor
@@ -195,6 +209,26 @@ const CalculationDetailPlateCount = ({
                       className={inputClass}
                     />
                   </div>
+                  {needsUnit && (
+                    <div>
+                      <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        Result unit <span className="text-red-600">*</span>
+                      </div>
+                      <select
+                        disabled={isLocked}
+                        value={unit}
+                        onChange={(e) => updateUnit(e.target.value)}
+                        className={inputClass}
+                      >
+                        <option value="">Select unit</option>
+                        {RESULT_UNIT_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -226,7 +260,7 @@ const CalculationDetailPlateCount = ({
                     {config.title} Result
                   </div>
                   <div className="p-4 text-2xl font-bold">
-                    {result} {!isError && config.resultUnit}
+                    {result} {!isError && unit}
                   </div>
                   {!isError && calculation.resultBreakdown && (
                     <div className="px-4 pb-4 text-sm text-slate-700">

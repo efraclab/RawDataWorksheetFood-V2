@@ -5,7 +5,14 @@ import type { PreparationDefinition } from "../../../../core/preparation/contrac
 import type { PlateCountConfig } from "./config";
 import type { CalculationPlateCount, PlateCountModuleDraft } from "./models";
 import { calculatePlateCount } from "./calculation";
-import { summarizeConfirm, summarizeCounts, summarizePlates } from "./factory";
+import {
+  RESULT_UNIT_OPTIONS,
+  getResultUnit,
+  summarizeConfirm,
+  summarizeCounts,
+  summarizePlates,
+  usesUnitSelection,
+} from "./factory";
 
 export interface PlateCountValidationResult {
   valid: boolean;
@@ -21,8 +28,15 @@ const isPositiveNumber = (value: unknown) =>
 
 export function validatePlateCountCalculation(
   calculation: CalculationPlateCount,
+  config?: PlateCountConfig,
 ): PlateCountValidationResult {
   const errors: string[] = [];
+  if (
+    config &&
+    usesUnitSelection(config) &&
+    !(RESULT_UNIT_OPTIONS as readonly string[]).includes(getResultUnit(config, calculation))
+  )
+    errors.push("Result unit is required: select cfu/g or cfu/ml");
   if (!isPositiveNumber(calculation.replicationFactor))
     errors.push("Replication factor is required and must be a number greater than 0");
   if (!isPositiveNumber(calculation.dilutionFactor))
@@ -65,6 +79,7 @@ export function createPlateCountHandler(
         }
         const validation = validatePlateCountCalculation(
           calculation as CalculationPlateCount,
+          config,
         );
         return {
           success: validation.valid,
@@ -92,7 +107,7 @@ export function createPlateCountHandler(
           data: {
             ...context.data,
             calculationResult: result.result,
-            calculationResultUnit: result.success ? config.resultUnit : null,
+            calculationResultUnit: result.success ? getResultUnit(config, calculation as CalculationPlateCount) : null,
           },
           errors: result.success ? [] : [result.error ?? `${config.title} calculation failed.`],
           warnings: [],

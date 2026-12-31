@@ -27,4 +27,7 @@ export interface PreparationModuleDefinition {
    * parameter belongs to one of these groups the module opens automatically.
    */
   readonly groupCodes?: readonly string[];
+
+  /** Test codes (TRN205.TRN2HEADER) handled by this module; take priority over groupCodes. */
+  readonly paraCodes?: readonly string[];
 }
