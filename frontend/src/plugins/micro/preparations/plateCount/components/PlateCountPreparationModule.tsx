@@ -36,6 +36,7 @@ import {
   createSamplePreparationPlateCount,
   restoreCalculationPlateCount,
   restoreSamplePreparationPlateCount,
+  stripConfirmationSteps,
 } from "../factory";
 import PlateCountCalculationSection from "./PlateCountCalculationSection";
 
@@ -89,12 +90,14 @@ const PlateCountSampleCard = ({
   disabled,
   onRemove,
   onChange,
+  onToggleConfirmation,
 }: {
   config: PlateCountConfig;
   preparation: SamplePreparationPlateCount;
   disabled: boolean;
   onRemove: () => void;
   onChange: (stepIndex: number, patch: Partial<PlateCountStep>) => void;
+  onToggleConfirmation: (value: boolean) => void;
 }) => {
   const names = getStepNames(config);
   const columnLabels = DILUTION_LABELS.slice(0, getColumnCount(config));
@@ -380,10 +383,18 @@ const PlateCountSampleCard = ({
 
           {(config.confirmationTests ?? []).length > 0 && (
             <div className="rounded-xl border border-emerald-200/60 bg-white p-4">
-              <div className="mb-3 text-sm font-bold text-emerald-900">
-                Biochemical Confirmation
-              </div>
-              <div className="overflow-x-auto">
+              <label className="flex items-center gap-2 text-sm font-bold text-emerald-900">
+                <input
+                  type="checkbox"
+                  checked={Boolean(preparation.includeConfirmation)}
+                  disabled={disabled}
+                  onChange={(e) => onToggleConfirmation(e.target.checked)}
+                  className="h-4 w-4 accent-emerald-700"
+                />
+                Include Biochemical Confirmation
+              </label>
+              {preparation.includeConfirmation && (
+              <div className="mt-3 overflow-x-auto">
                 <table className="min-w-full text-xs">
                   <thead>
                     <tr>
@@ -428,6 +439,7 @@ const PlateCountSampleCard = ({
                   </tbody>
                 </table>
               </div>
+              )}
             </div>
           )}
         </div>
@@ -553,6 +565,18 @@ const PlateCountPreparationModule = forwardRef<
     );
   };
 
+  const toggleConfirmation = (preparationIndex: number, value: boolean) => {
+    if (preparationDataLocked) return;
+
+    setSamplePreparations((current) =>
+      current.map((preparation, currentIndex) =>
+        currentIndex === preparationIndex
+          ? { ...preparation, includeConfirmation: value }
+          : preparation,
+      ),
+    );
+  };
+
   const addFiles = async (selected: File[]) => {
     if (preparationDataLocked) return;
 
@@ -626,7 +650,8 @@ const PlateCountPreparationModule = forwardRef<
     ref,
     () => ({
       getDraft: (): PlateCountModuleDraft => ({
-        samplePreparations,
+        // Confirmation rows are saved only for preparations that include them.
+        samplePreparations: samplePreparations.map(stripConfirmationSteps),
         files,
         calculations,
         completed,
@@ -812,6 +837,7 @@ const PlateCountPreparationModule = forwardRef<
             disabled={preparationDataLocked}
             onRemove={() => removePreparation(index)}
             onChange={(stepIndex, patch) => updateStep(index, stepIndex, patch)}
+            onToggleConfirmation={(value) => toggleConfirmation(index, value)}
           />
         )}
       />

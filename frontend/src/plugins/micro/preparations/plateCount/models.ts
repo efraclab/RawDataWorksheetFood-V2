@@ -25,6 +25,8 @@ export interface SamplePreparationPlateCount {
   id: number;
   label: string;
   steps: PlateCountStep[];
+  /** Biochemical confirmation is optional. When false its rows are hidden and not saved. */
+  includeConfirmation?: boolean;
 }
 
 export interface CalculationPlateCount {

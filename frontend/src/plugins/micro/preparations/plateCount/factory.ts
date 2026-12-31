@@ -216,6 +216,17 @@ export const getResultUnit = (
     ? normalizeResultUnit(calculation.calculationResultUnit)
     : config.resultUnit;
 
+/** Drops the confirmation rows from a preparation that does not include them. */
+export const stripConfirmationSteps = (
+  preparation: SamplePreparationPlateCount,
+): SamplePreparationPlateCount =>
+  preparation.includeConfirmation
+    ? preparation
+    : {
+        ...preparation,
+        steps: preparation.steps.filter((s) => !s.name.startsWith(CONFIRM_PREFIX)),
+      };
+
 export const PLATE_COUNT_FORMULA =
   "(Total no. of colonies × Dilution factor) / Replication factor";
 
@@ -298,6 +309,7 @@ export function createSamplePreparationPlateCount(
     id: createId(index),
     label: `Sample Preparation ${index + 1}`,
     steps: createSampleSteps(config),
+    includeConfirmation: false,
   };
 }
 
@@ -359,8 +371,17 @@ export function restoreSamplePreparationPlateCount(
       .map((s) => [s.name.trim().toLowerCase(), s] as [string, PlateCountStep]),
   );
 
+  // Saved worksheets that already hold confirmation rows keep them (ticked).
+  const hasSavedConfirmation = raw.some(
+    (s) => s && typeof s.name === "string" && s.name.startsWith(CONFIRM_PREFIX),
+  );
+
   return {
     ...created,
+    includeConfirmation:
+      typeof source.includeConfirmation === "boolean"
+        ? source.includeConfirmation
+        : hasSavedConfirmation,
     id: typeof source.id === "number" ? source.id : created.id,
     label: typeof source.label === "string" ? source.label : created.label,
     steps: created.steps.map((d) => {

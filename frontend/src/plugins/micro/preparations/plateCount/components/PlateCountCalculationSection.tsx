@@ -14,6 +14,18 @@ import {
   usesUnitSelection,
 } from "../factory";
 
+/** A zero count is reported as a detection limit, not as 0. */
+const ZERO_RESULT_LIMIT: Readonly<Record<string, string>> = {
+  "cfu/g": "<10",
+  "cfu/ml": "<1",
+};
+
+/** Enumeration results are reported to this many significant figures (29545.45 -> 30000). */
+const SIGNIFICANT_FIGURES = 2;
+
+const roundSignificant = (value: number): number =>
+  Number.isFinite(value) && value !== 0 ? Number(value.toPrecision(SIGNIFICANT_FIGURES)) : value;
+
 const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 const inputClass =
@@ -88,6 +100,13 @@ const CalculationDetailPlateCount = ({
   if (needsUnit && !(RESULT_UNIT_OPTIONS as readonly string[]).includes(unit))
     errors.push("Result unit is required: select cfu/g or cfu/ml");
 
+  /** 0 becomes "<10" (cfu/g) or "<1" (cfu/ml); any other number is rounded to significant figures. */
+  const showResult = (value: number | null): number | string | null => {
+    if (!needsUnit || value === null) return value;
+    if (value === 0) return ZERO_RESULT_LIMIT[unit] ?? value;
+    return roundSignificant(value);
+  };
+
   const updateUnit = (value: string) =>
     onUpdate({ ...calculation, calculationResultUnit: value, calculationResult: null, resultBreakdown: "" });
 
@@ -111,9 +130,9 @@ const CalculationDetailPlateCount = ({
         selectedSamplePreparationLabel: selected.label,
         totalColonies: g.total,
         resultBreakdown: g.success
-          ? g.groups.map((x) => `${x.label} Count: ${x.result} ${unit}`).join("; ")
+          ? g.groups.map((x) => `${x.label} Count: ${showResult(x.result)} ${unit}`).join("; ")
           : "",
-        calculationResult: g.success ? g.result : `Error: ${g.error}`,
+        calculationResult: g.success ? showResult(g.result) : `Error: ${g.error}`,
         calculationResultUnit: unit,
       });
       return;
@@ -129,7 +148,7 @@ const CalculationDetailPlateCount = ({
       ...calculation,
       selectedSamplePreparationLabel: selected.label,
       totalColonies: r.total,
-      calculationResult: r.success ? r.result : `Error: ${r.error}`,
+      calculationResult: r.success ? showResult(r.result) : `Error: ${r.error}`,
       calculationResultUnit: unit,
     });
   };
